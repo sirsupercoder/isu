@@ -966,7 +966,7 @@
     const STORAGE_KEYS = {
       role: "isu_role",
       voiceReply: "isu_voice_reply",
-      history: "isu_chat_history_v5",
+      history: "isu_chat_history_v6",
     };
 
     const COMBO_THEMES = {
@@ -975,6 +975,13 @@
       "daughter-ghanaian": { themeColor: "#0c0d12", badge: "Samira · Twi, Hausa & EN" },
       "daughter-hausa": { themeColor: "#0d1014", badge: "Samira · Hausa, Twi & EN" },
     };
+
+    function normalizeIsuName(text) {
+      if (!text) return "";
+      return text
+        .replace(/\b(an\s+)?issue\b/gi, (match, article) => (article ? `${article}ISU` : "ISU"))
+        .replace(/\bis\s+you\b/gi, "ISU");
+    }
 
     function loadStoredHistory() {
       try {
@@ -1599,7 +1606,7 @@
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || `Transcribe failed (${res.status})`);
-      return (data.text || "").trim();
+      return normalizeIsuName((data.text || "").trim());
     }
 
     function isAffirmativeForEmail(text) {
@@ -1612,7 +1619,7 @@
     }
 
     async function sendMessage(rawText, fromLiveCall = false, emailContext = "", docRequest = null) {
-      const text = (rawText ?? el.messageInput.value).trim();
+      const text = normalizeIsuName((rawText ?? el.messageInput.value).trim());
       const photoToSend = state.pendingPhotoDataUrl;
 
       if (!text && !emailContext && !photoToSend && !docRequest) return;
@@ -1690,7 +1697,7 @@
 
         const rawReply =
           typeof data.reply === "string" && data.reply.trim()
-            ? data.reply.trim()
+            ? normalizeIsuName(data.reply.trim())
             : "Salaam Baba, ISU how can I help you";
 
         const replyWithGreeting = /^salaam baba/i.test(rawReply)
