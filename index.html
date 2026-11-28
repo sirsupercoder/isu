@@ -479,16 +479,6 @@
       word-break: break-word;
     }
 
-    .user-photo {
-      display: block;
-      max-width: 240px;
-      max-height: 240px;
-      border-radius: 14px;
-      margin-top: 8px;
-      border: 1px solid var(--border);
-      object-fit: cover;
-    }
-
     .assistant-turn {
       display: flex;
       align-items: flex-start;
@@ -589,36 +579,6 @@
     .mini-btn:hover {
       background: var(--surface-pill);
       color: var(--ink);
-    }
-
-    .attachment-strip {
-      display: none;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 8px;
-      padding: 8px 12px;
-      border-radius: 16px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border-focus);
-    }
-
-    .attachment-strip.open {
-      display: flex;
-    }
-
-    .attachment-thumb {
-      width: 44px;
-      height: 44px;
-      border-radius: 10px;
-      object-fit: cover;
-      border: 1px solid var(--border);
-    }
-
-    .attachment-label {
-      flex: 1;
-      font-size: 12.5px;
-      color: var(--ink);
-      font-weight: 550;
     }
 
     .composer-wrap {
@@ -752,15 +712,6 @@
       color: var(--ink-muted);
     }
 
-    .camera-video {
-      width: 100%;
-      border-radius: 16px;
-      background: #000000;
-      max-height: 300px;
-      object-fit: cover;
-      border: 1px solid var(--border);
-    }
-
     .field-input,
     .field-textarea {
       width: 100%;
@@ -873,12 +824,6 @@
     </main>
 
     <footer class="composer-wrap">
-      <div class="attachment-strip" id="attachmentStrip">
-        <img class="attachment-thumb" id="attachmentThumb" alt="Captured photo" />
-        <span class="attachment-label" id="attachmentLabel">Photo attached</span>
-        <button type="button" class="mini-btn" id="clearPhotoBtn">Remove</button>
-      </div>
-
       <form class="composer-pill" id="composerForm">
         <input
           type="text"
@@ -887,28 +832,11 @@
           placeholder="Salam alaikum, Baba Isu..."
           autocomplete="off"
         />
-        <button type="button" class="icon-pill-btn" id="cameraBtn" title="Take a picture">Cam</button>
-        <input type="file" id="cameraFallbackInput" accept="image/*" capture="environment" style="display:none;" />
         <button type="button" class="icon-pill-btn" id="voiceMemoBtn" title="Record one voice message">Memo</button>
         <button type="submit" class="send-btn" id="sendBtn">Send</button>
       </form>
-      <div class="composer-hint" id="composerHint">Primary English · Understands Hausa &amp; Twi · Cam &amp; Make Doc</div>
+      <div class="composer-hint" id="composerHint">Primary English · Understands Hausa &amp; Twi · Make Doc</div>
     </footer>
-  </div>
-
-  <!-- Camera Modal -->
-  <div class="modal-backdrop" id="cameraModal" role="dialog" aria-modal="true" aria-labelledby="cameraTitle">
-    <div class="modal-card">
-      <h2 id="cameraTitle">Take a Picture</h2>
-      <p>Point the camera at a document, letter, medication, or anything you want ISU to see.</p>
-      <video class="camera-video" id="cameraVideo" autoplay playsinline muted></video>
-      <canvas id="cameraCanvas" style="display:none;"></canvas>
-      <div class="modal-footer">
-        <button type="button" class="chip-btn" id="switchCameraBtn">Flip Camera</button>
-        <button type="button" class="primary-pill" id="snapPhotoBtn">Snap Photo</button>
-        <button type="button" class="chip-btn" id="closeCameraBtn">Cancel</button>
-      </div>
-    </div>
   </div>
 
   <!-- Document Builder Modal -->
@@ -979,7 +907,7 @@
     const STORAGE_KEYS = {
       role: "isu_role",
       voiceReply: "isu_voice_reply",
-      history: "isu_chat_history_v8",
+      history: "isu_chat_history_v9",
     };
 
     const COMBO_THEMES = {
@@ -1033,9 +961,6 @@
       audioContext: null,
       gmailAccessToken: null,
       awaitingEmailPermission: true,
-      pendingPhotoDataUrl: "",
-      cameraStream: null,
-      facingMode: "environment",
     };
 
     const el = {
@@ -1063,20 +988,8 @@
       heroTitle: document.getElementById("heroTitle"),
       heroSub: document.getElementById("heroSub"),
       quickPrompts: document.getElementById("quickPrompts"),
-      attachmentStrip: document.getElementById("attachmentStrip"),
-      attachmentThumb: document.getElementById("attachmentThumb"),
-      attachmentLabel: document.getElementById("attachmentLabel"),
-      clearPhotoBtn: document.getElementById("clearPhotoBtn"),
       composerForm: document.getElementById("composerForm"),
       messageInput: document.getElementById("messageInput"),
-      cameraBtn: document.getElementById("cameraBtn"),
-      cameraFallbackInput: document.getElementById("cameraFallbackInput"),
-      cameraModal: document.getElementById("cameraModal"),
-      cameraVideo: document.getElementById("cameraVideo"),
-      cameraCanvas: document.getElementById("cameraCanvas"),
-      switchCameraBtn: document.getElementById("switchCameraBtn"),
-      snapPhotoBtn: document.getElementById("snapPhotoBtn"),
-      closeCameraBtn: document.getElementById("closeCameraBtn"),
       docModal: document.getElementById("docModal"),
       docTypeSelect: document.getElementById("docTypeSelect"),
       docTitleInput: document.getElementById("docTitleInput"),
@@ -1190,73 +1103,6 @@
       if (state.voiceReply) {
         speakText(intro, role);
       }
-    }
-
-    /* Camera & Photo Handling */
-    function setPendingPhoto(dataUrl) {
-      state.pendingPhotoDataUrl = dataUrl || "";
-      if (state.pendingPhotoDataUrl) {
-        el.attachmentThumb.src = state.pendingPhotoDataUrl;
-        el.attachmentLabel.textContent = "Picture ready to send";
-        el.attachmentStrip.classList.add("open");
-      } else {
-        el.attachmentThumb.removeAttribute("src");
-        el.attachmentStrip.classList.remove("open");
-      }
-    }
-
-    function stopCameraStream() {
-      if (state.cameraStream) {
-        state.cameraStream.getTracks().forEach((t) => t.stop());
-        state.cameraStream = null;
-      }
-      el.cameraVideo.srcObject = null;
-    }
-
-    async function openCameraModal() {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        el.cameraFallbackInput.click();
-        return;
-      }
-      el.cameraModal.classList.add("open");
-      try {
-        stopCameraStream();
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: state.facingMode },
-          audio: false,
-        });
-        state.cameraStream = stream;
-        el.cameraVideo.srcObject = stream;
-      } catch {
-        el.cameraModal.classList.remove("open");
-        el.cameraFallbackInput.click();
-      }
-    }
-
-    function snapPhotoFromVideo() {
-      const video = el.cameraVideo;
-      if (!video.videoWidth || !video.videoHeight) return;
-      const canvas = el.cameraCanvas;
-      const maxDim = 1024;
-      let w = video.videoWidth;
-      let h = video.videoHeight;
-      if (w > maxDim || h > maxDim) {
-        if (w > h) {
-          h = Math.round((h * maxDim) / w);
-          w = maxDim;
-        } else {
-          w = Math.round((w * maxDim) / h);
-          h = maxDim;
-        }
-      }
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(video, 0, 0, w, h);
-      const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
-      setPendingPhoto(dataUrl);
-      stopCameraStream();
-      el.cameraModal.classList.remove("open");
     }
 
     /* Document Export Helpers */
@@ -1378,7 +1224,7 @@
       window.open(url, "_blank", "noopener,noreferrer");
     }
 
-    function createMessageRow({ role, content, personaRole = state.role, imageDataUrl = "", documentData = null }) {
+    function createMessageRow({ role, content, personaRole = state.role, documentData = null }) {
       const row = document.createElement("div");
       row.className = `msg-row ${role}`;
 
@@ -1386,13 +1232,6 @@
         const bubble = document.createElement("div");
         bubble.className = "user-bubble";
         bubble.textContent = content;
-        if (imageDataUrl) {
-          const img = document.createElement("img");
-          img.className = "user-photo";
-          img.src = imageDataUrl;
-          img.alt = "Captured photo";
-          bubble.appendChild(img);
-        }
         row.appendChild(bubble);
         return row;
       }
@@ -1637,7 +1476,6 @@
 
     function resetConversation() {
       stopLiveCall();
-      setPendingPhoto("");
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       state.messages = [];
       el.chatScroll.querySelectorAll(".msg-row").forEach((node) => node.remove());
@@ -1670,9 +1508,8 @@
 
     async function sendMessage(rawText, fromLiveCall = false, emailContext = "", docRequest = null) {
       const text = normalizeIsuName((rawText ?? el.messageInput.value).trim());
-      const photoToSend = state.pendingPhotoDataUrl;
 
-      if (!text && !emailContext && !photoToSend && !docRequest) return;
+      if (!text && !emailContext && !docRequest) return;
       if (state.sending) return;
 
       if (text) {
@@ -1680,7 +1517,7 @@
         applyThemeCombo();
       }
 
-      if (!emailContext && !photoToSend && !docRequest && isAffirmativeForEmail(text)) {
+      if (!emailContext && !docRequest && isAffirmativeForEmail(text)) {
         el.messageInput.value = "";
         requestEmailPermissionAndRead(fromLiveCall);
         return;
@@ -1688,7 +1525,6 @@
 
       state.awaitingEmailPermission = false;
       el.messageInput.value = "";
-      if (photoToSend) setPendingPhoto("");
 
       state.sending = true;
       el.sendBtn.disabled = true;
@@ -1704,12 +1540,11 @@
 
       const displayUserText =
         text ||
-        (docRequest ? `Create ${docRequest.docType}: ${docRequest.title || docRequest.details}` : "Sent a picture");
+        (docRequest ? `Create ${docRequest.docType}: ${docRequest.title || docRequest.details}` : "");
 
       const userMsg = {
         role: "user",
         content: displayUserText,
-        imageDataUrl: photoToSend || "",
       };
       state.messages.push(userMsg);
       saveHistory();
@@ -1719,7 +1554,7 @@
         ? `Create a complete, ready-to-use ${docRequest.docType}${
             docRequest.title ? ` titled "${docRequest.title}"` : ""
           }. Details: ${docRequest.details}`
-        : text || "Describe what is in this picture and help me with it.";
+        : text;
 
       try {
         const res = await fetch(WORKER_URL, {
@@ -1734,7 +1569,6 @@
             replyInUserLanguage: true,
             supportedLanguages: ["english", "hausa", "twi"],
             emailContext,
-            imageDataUrl: photoToSend || "",
             documentRequest: docRequest || null,
             history: state.messages.slice(-16).map((m) => ({
               role: m.role,
@@ -1963,13 +1797,13 @@
 
           const blob = new Blob(state.audioChunks, { type: recorder.mimeType || "audio/webm" });
           if (blob.size < 400) {
-            el.composerHint.textContent = "Primary English · Understands Hausa & Twi · Cam & Make Doc";
+            el.composerHint.textContent = "Primary English · Understands Hausa & Twi · Make Doc";
             return;
           }
 
           try {
             const text = await transcribeBlob(blob);
-            el.composerHint.textContent = "Primary English · Understands Hausa & Twi · Cam & Make Doc";
+            el.composerHint.textContent = "Primary English · Understands Hausa & Twi · Make Doc";
             if (text) sendMessage(text, false);
           } catch (err) {
             el.composerHint.textContent = `Voice error: ${err.message || "failed"}`;
@@ -2010,31 +1844,6 @@
       appendMessage(msg);
       if (state.voiceReply) speakText(msg.content, state.role);
     });
-
-    el.cameraBtn.addEventListener("click", openCameraModal);
-
-    el.cameraFallbackInput.addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => setPendingPhoto(String(reader.result || ""));
-      reader.readAsDataURL(file);
-      e.target.value = "";
-    });
-
-    el.switchCameraBtn.addEventListener("click", () => {
-      state.facingMode = state.facingMode === "environment" ? "user" : "environment";
-      openCameraModal();
-    });
-
-    el.snapPhotoBtn.addEventListener("click", snapPhotoFromVideo);
-
-    el.closeCameraBtn.addEventListener("click", () => {
-      stopCameraStream();
-      el.cameraModal.classList.remove("open");
-    });
-
-    el.clearPhotoBtn.addEventListener("click", () => setPendingPhoto(""));
 
     el.docMakerBtn.addEventListener("click", () => openDocModal("Formal Letter"));
     el.heroDocBtn.addEventListener("click", () => openDocModal("Formal Letter"));
