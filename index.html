@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ISU — Family Companion</title>
 
-  <!-- PWA & Mobile App Meta -->
   <meta name="theme-color" content="#ffffff" />
   <meta name="description" content="ISU — Warm family companion with AB and Samira in English, Twi, and Hausa." />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -21,7 +20,6 @@
       --surface: #ffffff;
       --surface-soft: #f8fafc;
       --surface-pill: #f1f5f9;
-      --surface-pill-hover: #e2e8f0;
       --ink: #0f172a;
       --ink-secondary: #334155;
       --ink-muted: #64748b;
@@ -64,9 +62,8 @@
       background: var(--bg);
     }
 
-    /* Minimal Top Bar (Gemini / Groq Studio Style) */
     .topbar {
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
       padding: calc(12px + env(safe-area-inset-top)) 20px 12px;
@@ -186,7 +183,12 @@
       border-color: var(--accent);
     }
 
-    /* Clean Segmented Controls */
+    .chip-btn.live-active {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #dc2626;
+    }
+
     .controls-bar {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -231,12 +233,55 @@
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
     }
 
-    /* Editorial Conversation Stream */
+    /* Live Call Banner */
+    .live-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 12px 20px 0;
+      padding: 12px 16px;
+      border-radius: var(--radius-lg);
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .live-banner.open {
+      display: flex;
+    }
+
+    .live-indicator {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .pulse-ring {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #10b981;
+      animation: pulseLive 1.2s infinite ease-in-out;
+    }
+
+    .pulse-ring.speaking {
+      background: #0f172a;
+    }
+
+    @keyframes pulseLive {
+      0%, 100% { transform: scale(0.85); opacity: 0.5; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+
     .chat-scroll {
       flex: 1;
       min-height: 0;
       overflow-y: auto;
-      padding: 24px 20px 28px;
+      padding: 20px 20px 28px;
       display: flex;
       flex-direction: column;
       gap: 20px;
@@ -290,7 +335,6 @@
       border-color: var(--border-focus);
     }
 
-    /* Gemini / Groq Style Message Layout */
     .msg-row {
       display: flex;
       flex-direction: column;
@@ -380,7 +424,6 @@
       color: var(--ink);
     }
 
-    /* Floating Pill Prompt Bar (Gemini / Groq Signature Input) */
     .composer-wrap {
       padding: 8px 18px calc(14px + env(safe-area-inset-bottom));
       background: linear-gradient(to top, #ffffff 82%, rgba(255, 255, 255, 0));
@@ -472,7 +515,6 @@
       margin-top: 7px;
     }
 
-    /* Install Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -560,9 +602,10 @@
         </div>
 
         <div class="header-actions">
-          <button type="button" class="chip-btn" id="voiceReplyBtn">Voice: Off</button>
+          <button type="button" class="chip-btn active" id="liveCallBtn">Live Talk</button>
+          <button type="button" class="chip-btn" id="voiceReplyBtn">Voice: On</button>
           <button type="button" class="chip-btn" id="newChatBtn">New Chat</button>
-          <button type="button" class="chip-btn" id="installBtn">Install App</button>
+          <button type="button" class="chip-btn" id="installBtn">Install</button>
         </div>
       </div>
 
@@ -579,10 +622,18 @@
       </div>
     </header>
 
+    <div class="live-banner" id="liveBanner">
+      <div class="live-indicator">
+        <span class="pulse-ring" id="livePulse"></span>
+        <span id="liveStatusLabel">Listening... speak naturally</span>
+      </div>
+      <button type="button" class="chip-btn live-active" id="endCallBtn">End Talk</button>
+    </div>
+
     <main class="chat-scroll" id="chatScroll">
       <section class="hero-card" id="heroCard">
-        <h1 class="hero-title" id="heroTitle">Maakye, how are you today?</h1>
-        <p class="hero-sub" id="heroSub">Chat or send a voice memo with AB in English, Twi, or Hausa.</p>
+        <h1 class="hero-title" id="heroTitle">Maakye, AB is here.</h1>
+        <p class="hero-sub" id="heroSub">Tap Live Talk for a hands-free back-and-forth conversation, or type below.</p>
         <div class="quick-prompts" id="quickPrompts"></div>
       </section>
     </main>
@@ -593,14 +644,13 @@
           type="text"
           class="composer-input"
           id="messageInput"
-          placeholder="Ask AB or Samira anything..."
+          placeholder="Message AB or Samira..."
           autocomplete="off"
         />
-        <button type="button" class="icon-pill-btn" id="voiceMemoBtn" title="Record voice memo">Memo</button>
-        <button type="button" class="icon-pill-btn" id="dictateBtn" title="Quick speech-to-text">Talk</button>
+        <button type="button" class="icon-pill-btn" id="voiceMemoBtn" title="Record one voice message">Memo</button>
         <button type="submit" class="send-btn" id="sendBtn">Send</button>
       </form>
-      <div class="composer-hint" id="composerHint">Tap Memo to record voice audio or Talk to dictate</div>
+      <div class="composer-hint" id="composerHint">Tap Live Talk for continuous conversation • Uses Groq Whisper for accurate speech</div>
     </footer>
   </div>
 
@@ -632,14 +682,13 @@
   </div>
 
   <script>
-    // Replace with your exact Cloudflare Worker URL if different
     const WORKER_URL = "https://isu-ghana-api.innomoderno.workers.dev";
 
     const STORAGE_KEYS = {
       role: "isu_role",
       culture: "isu_culture",
       voiceReply: "isu_voice_reply",
-      history: "isu_chat_history_v2",
+      history: "isu_chat_history_v3",
     };
 
     function loadStoredHistory() {
@@ -652,22 +701,32 @@
       }
     }
 
+    const storedVoice = localStorage.getItem(STORAGE_KEYS.voiceReply);
+
     const state = {
       role: localStorage.getItem(STORAGE_KEYS.role) || "son",
       culture: localStorage.getItem(STORAGE_KEYS.culture) || "ghanaian",
-      voiceReply: localStorage.getItem(STORAGE_KEYS.voiceReply) === "true",
+      voiceReply: storedVoice === null ? true : storedVoice === "true",
       messages: loadStoredHistory(),
       sending: false,
       deferredPrompt: null,
       mediaRecorder: null,
       audioChunks: [],
       isRecordingMemo: false,
+      liveCallActive: false,
+      audioContext: null,
+      silenceTimer: null,
     };
 
     const el = {
       personaBadge: document.getElementById("personaBadge"),
       statusDot: document.getElementById("statusDot"),
       statusText: document.getElementById("statusText"),
+      liveCallBtn: document.getElementById("liveCallBtn"),
+      endCallBtn: document.getElementById("endCallBtn"),
+      liveBanner: document.getElementById("liveBanner"),
+      livePulse: document.getElementById("livePulse"),
+      liveStatusLabel: document.getElementById("liveStatusLabel"),
       voiceReplyBtn: document.getElementById("voiceReplyBtn"),
       newChatBtn: document.getElementById("newChatBtn"),
       installBtn: document.getElementById("installBtn"),
@@ -681,14 +740,13 @@
       composerForm: document.getElementById("composerForm"),
       messageInput: document.getElementById("messageInput"),
       voiceMemoBtn: document.getElementById("voiceMemoBtn"),
-      dictateBtn: document.getElementById("dictateBtn"),
       sendBtn: document.getElementById("sendBtn"),
       composerHint: document.getElementById("composerHint"),
     };
 
     function saveHistory() {
       try {
-        localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(state.messages.slice(-30)));
+        localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(state.messages.slice(-40)));
       } catch {}
     }
 
@@ -721,22 +779,19 @@
         state.culture === "hausa"
           ? `Assalamu alaikum, ${name} is here.`
           : `Maakye, ${name} is here.`;
-      el.heroSub.textContent =
-        state.culture === "hausa"
-          ? `Chat or send a voice memo with ${name} in English or Hausa.`
-          : `Chat or send a voice memo with ${name} in English or Twi.`;
+      el.heroSub.textContent = `Tap Live Talk for a natural back-and-forth conversation with ${name}.`;
 
       const prompts =
         state.culture === "hausa"
           ? [
-              `Assalamu alaikum ${name}, how is your day going?`,
-              "Help me write a warm message in Hausa and English.",
-              "Give me a short evening blessing to share on WhatsApp.",
+              `Assalamu alaikum ${name}, let's catch up about today.`,
+              "Help me practice a warm Hausa and English conversation.",
+              "Tell me a thoughtful story or piece of advice.",
             ]
           : [
-              `Hey ${name}, how is your day going?`,
-              "Help me write a warm message in Twi and English.",
-              "Give me a short family blessing to share on WhatsApp.",
+              `Hey ${name}, let's catch up about today.`,
+              "Help me practice a warm Twi and English conversation.",
+              "Tell me a thoughtful story or piece of advice.",
             ];
 
       el.quickPrompts.innerHTML = "";
@@ -763,7 +818,7 @@
       setStatus("", `Ready with ${personaShortName()}`);
     }
 
-    /* Speech Synthesis (Distinct Voices for AB & Samira) */
+    /* Speech Synthesis with Callback for Hands-Free Conversation Loop */
     let cachedVoices = [];
     function loadVoices() {
       if (!("speechSynthesis" in window)) return;
@@ -803,8 +858,11 @@
       return best;
     }
 
-    function speakText(text, role = state.role) {
-      if (!("speechSynthesis" in window) || !text) return;
+    function speakText(text, role = state.role, onComplete = null) {
+      if (!("speechSynthesis" in window) || !text) {
+        if (onComplete) onComplete();
+        return;
+      }
       window.speechSynthesis.cancel();
 
       const cleanText = text.replace(/[*#_`~]+/g, "").trim();
@@ -813,12 +871,19 @@
       if (chosenVoice) utterance.voice = chosenVoice;
 
       if (role === "daughter") {
-        utterance.pitch = 1.08;
-        utterance.rate = 0.98;
+        utterance.pitch = 1.07;
+        utterance.rate = 0.99;
       } else {
-        utterance.pitch = 0.94;
-        utterance.rate = 0.96;
+        utterance.pitch = 0.95;
+        utterance.rate = 0.97;
       }
+
+      utterance.onend = () => {
+        if (onComplete) onComplete();
+      };
+      utterance.onerror = () => {
+        if (onComplete) onComplete();
+      };
 
       window.speechSynthesis.speak(utterance);
     }
@@ -902,6 +967,7 @@
     }
 
     function resetConversation() {
+      stopLiveCall();
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       state.messages = [];
       renderHeroAndPrompts();
@@ -917,7 +983,21 @@
       appendMessage(greeting);
     }
 
-    async function sendMessage(rawText) {
+    async function transcribeBlob(blob) {
+      const formData = new FormData();
+      formData.append("file", blob, "voice-turn.webm");
+      formData.append("culture", state.culture);
+
+      const res = await fetch(`${WORKER_URL}/transcribe`, {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Transcribe failed (${res.status})`);
+      return (data.text || "").trim();
+    }
+
+    async function sendMessage(rawText, fromLiveCall = false) {
       const text = (rawText ?? el.messageInput.value).trim();
       if (!text || state.sending) return;
 
@@ -925,6 +1005,10 @@
       state.sending = true;
       el.sendBtn.disabled = true;
       setStatus("busy", `${personaShortName()} is thinking...`);
+      if (fromLiveCall) {
+        el.livePulse.classList.add("speaking");
+        el.liveStatusLabel.textContent = `${personaShortName()} is thinking...`;
+      }
 
       const currentRole = state.role;
       const currentCulture = state.culture;
@@ -942,7 +1026,7 @@
             message: text,
             role: currentRole,
             culture: currentCulture,
-            history: state.messages.slice(-10).map((m) => ({
+            history: state.messages.slice(-16).map((m) => ({
               role: m.role,
               content: m.content,
             })),
@@ -971,7 +1055,14 @@
         appendMessage(assistantMsg);
         setStatus("", `Ready with ${personaShortName()}`);
 
-        if (state.voiceReply) {
+        if (fromLiveCall && state.liveCallActive) {
+          el.liveStatusLabel.textContent = `${personaShortName()} is speaking...`;
+          speakText(reply, currentRole, () => {
+            if (state.liveCallActive) {
+              startLiveTurnRecording();
+            }
+          });
+        } else if (state.voiceReply) {
           speakText(reply, currentRole);
         }
       } catch (err) {
@@ -985,15 +1076,138 @@
         state.messages.push(errorMsg);
         saveHistory();
         appendMessage(errorMsg);
+        if (fromLiveCall) stopLiveCall();
       } finally {
         state.sending = false;
         el.sendBtn.disabled = false;
-        el.messageInput.focus();
       }
     }
 
-    /* Real Voice Memo Recording -> Groq Whisper (/transcribe) */
+    /* Hands-Free Live Conversation with Silence Detection */
+    async function startLiveTurnRecording() {
+      if (!state.liveCallActive) return;
+
+      el.livePulse.classList.remove("speaking");
+      el.liveStatusLabel.textContent = "Listening... speak naturally";
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const chunks = [];
+        const recorder = new MediaRecorder(stream);
+        state.mediaRecorder = recorder;
+
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioCtx();
+        state.audioContext = audioCtx;
+        const source = audioCtx.createMediaStreamSource(stream);
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 512;
+        source.connect(analyser);
+
+        const dataArray = new Uint8Array(analyser.fftSize);
+        let hasSpoken = false;
+        let lastSoundTime = Date.now();
+        const startTime = Date.now();
+
+        const checkVolume = () => {
+          if (!state.liveCallActive || recorder.state !== "recording") return;
+          analyser.getByteTimeDomainData(dataArray);
+          let sum = 0;
+          for (let i = 0; i < dataArray.length; i++) {
+            const v = (dataArray[i] - 128) / 128;
+            sum += v * v;
+          }
+          const rms = Math.sqrt(sum / dataArray.length);
+          const now = Date.now();
+
+          if (rms > 0.025) {
+            hasSpoken = true;
+            lastSoundTime = now;
+          }
+
+          if (hasSpoken && now - lastSoundTime > 1600) {
+            recorder.stop();
+            return;
+          }
+
+          if (!hasSpoken && now - startTime > 12000) {
+            recorder.stop();
+            return;
+          }
+
+          requestAnimationFrame(checkVolume);
+        };
+
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        recorder.onstop = async () => {
+          stream.getTracks().forEach((t) => t.stop());
+          if (audioCtx.state !== "closed") audioCtx.close().catch(() => {});
+
+          if (!state.liveCallActive) return;
+
+          if (!hasSpoken) {
+            startLiveTurnRecording();
+            return;
+          }
+
+          el.liveStatusLabel.textContent = "Understanding your voice...";
+          const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+
+          try {
+            const transcript = await transcribeBlob(blob);
+            if (!state.liveCallActive) return;
+            if (transcript && transcript.length > 1) {
+              await sendMessage(transcript, true);
+            } else {
+              startLiveTurnRecording();
+            }
+          } catch {
+            if (state.liveCallActive) startLiveTurnRecording();
+          }
+        };
+
+        recorder.start();
+        requestAnimationFrame(checkVolume);
+      } catch {
+        stopLiveCall();
+        el.composerHint.textContent = "Microphone permission is required for Live Talk.";
+      }
+    }
+
+    function startLiveCall() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        el.composerHint.textContent = "Microphone is not supported in this browser.";
+        return;
+      }
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      state.liveCallActive = true;
+      el.liveBanner.classList.add("open");
+      el.liveCallBtn.textContent = "Live On";
+      el.liveCallBtn.classList.add("live-active");
+      startLiveTurnRecording();
+    }
+
+    function stopLiveCall() {
+      state.liveCallActive = false;
+      el.liveBanner.classList.remove("open");
+      el.liveCallBtn.textContent = "Live Talk";
+      el.liveCallBtn.classList.remove("live-active");
+      el.liveCallBtn.classList.add("active");
+      if (state.mediaRecorder && state.mediaRecorder.state === "recording") {
+        try {
+          state.mediaRecorder.stop();
+        } catch {}
+      }
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    /* Single Voice Memo Button */
     async function toggleVoiceMemo() {
+      if (state.liveCallActive) stopLiveCall();
+
       if (state.isRecordingMemo && state.mediaRecorder) {
         state.mediaRecorder.stop();
         return;
@@ -1023,32 +1237,21 @@
           state.isRecordingMemo = false;
           el.voiceMemoBtn.classList.remove("recording");
           el.voiceMemoBtn.textContent = "Memo";
-          el.composerHint.textContent = "Transcribing voice memo...";
+          el.composerHint.textContent = "Transcribing with Groq Whisper...";
           stream.getTracks().forEach((t) => t.stop());
 
           const blob = new Blob(state.audioChunks, { type: recorder.mimeType || "audio/webm" });
           if (blob.size < 400) {
-            el.composerHint.textContent = "Tap Memo to record voice audio or Talk to dictate";
+            el.composerHint.textContent = "Tap Live Talk for continuous conversation • Uses Groq Whisper for accurate speech";
             return;
           }
 
           try {
-            const formData = new FormData();
-            formData.append("file", blob, "voice-memo.webm");
-
-            const res = await fetch(`${WORKER_URL}/transcribe`, {
-              method: "POST",
-              body: formData,
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) throw new Error(data.error || `Transcribe failed (${res.status})`);
-
-            el.composerHint.textContent = "Tap Memo to record voice audio or Talk to dictate";
-            if (data.text) {
-              sendMessage(data.text);
-            }
+            const text = await transcribeBlob(blob);
+            el.composerHint.textContent = "Tap Live Talk for continuous conversation • Uses Groq Whisper for accurate speech";
+            if (text) sendMessage(text, false);
           } catch (err) {
-            el.composerHint.textContent = `Voice memo error: ${err.message || "failed"}`;
+            el.composerHint.textContent = `Voice error: ${err.message || "failed"}`;
           }
         };
 
@@ -1059,41 +1262,6 @@
         el.voiceMemoBtn.textContent = "Memo";
         el.composerHint.textContent = "Microphone permission was denied.";
       }
-    }
-
-    /* Browser Speech-to-Text Dictation */
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let recognition = null;
-    if (SpeechRecognition) {
-      recognition = new SpeechRecognition();
-      recognition.lang = "en-GB";
-      recognition.interimResults = false;
-      recognition.maxAlternatives = 1;
-
-      recognition.onstart = () => {
-        el.dictateBtn.classList.add("recording");
-        el.dictateBtn.textContent = "Listening";
-      };
-
-      recognition.onresult = (event) => {
-        const transcript = event.results?.[0]?.[0]?.transcript || "";
-        if (transcript) {
-          el.messageInput.value = transcript;
-          sendMessage(transcript);
-        }
-      };
-
-      recognition.onerror = () => {
-        el.dictateBtn.classList.remove("recording");
-        el.dictateBtn.textContent = "Talk";
-      };
-
-      recognition.onend = () => {
-        el.dictateBtn.classList.remove("recording");
-        el.dictateBtn.textContent = "Talk";
-      };
-    } else {
-      el.dictateBtn.style.display = "none";
     }
 
     /* Event Listeners */
@@ -1113,6 +1281,16 @@
       });
     });
 
+    el.liveCallBtn.addEventListener("click", () => {
+      if (state.liveCallActive) {
+        stopLiveCall();
+      } else {
+        startLiveCall();
+      }
+    });
+
+    el.endCallBtn.addEventListener("click", stopLiveCall);
+
     el.voiceReplyBtn.addEventListener("click", () => {
       state.voiceReply = !state.voiceReply;
       localStorage.setItem(STORAGE_KEYS.voiceReply, String(state.voiceReply));
@@ -1127,13 +1305,6 @@
     });
 
     el.voiceMemoBtn.addEventListener("click", toggleVoiceMemo);
-
-    el.dictateBtn.addEventListener("click", () => {
-      if (!recognition) return;
-      try {
-        recognition.start();
-      } catch {}
-    });
 
     /* PWA Install Handling & Service Worker */
     window.addEventListener("beforeinstallprompt", (e) => {
@@ -1171,7 +1342,6 @@
       });
     }
 
-    /* Boot */
     updateToggleUI();
     if (state.messages.length > 0) {
       renderStoredMessages();
