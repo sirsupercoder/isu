@@ -6,7 +6,7 @@
   <title>ISU — Family Companion</title>
 
   <meta name="theme-color" id="themeColorMeta" content="#ffffff" />
-  <meta name="description" content="ISU — Warm family companion with AB and Samira in Hausa, Twi, and English." />
+  <meta name="description" content="ISU — Warm family companion with AB and Samira in English, Hausa, and Twi." />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./IMG_4571.JPG" />
   <link rel="apple-touch-icon" href="./IMG_4571.JPG" />
@@ -18,7 +18,7 @@
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 
   <style>
-    /* 1. AB + Ghanaian (English & Twi): White + Cherry Red */
+    /* 1. AB + Ghanaian / Default English: White + Cherry Red */
     :root,
     body[data-combo="son-ghanaian"] {
       --bg: #ffffff;
@@ -68,7 +68,7 @@
       --shadow-modal: 0 20px 50px rgba(20, 34, 24, 0.16);
     }
 
-    /* 3. Samira + Ghanaian (English & Twi): Dark + Cherry Red */
+    /* 3. Samira + Ghanaian / English: Dark + Cherry Red */
     body[data-combo="daughter-ghanaian"] {
       --bg: #0c0d12;
       --topbar-bg: rgba(12, 13, 18, 0.92);
@@ -280,6 +280,19 @@
       .controls-bar {
         grid-template-columns: 1fr;
       }
+    }
+
+    .unified-lang-section {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-soft);
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 650;
+      color: var(--ink);
     }
 
     .segmented {
@@ -794,7 +807,7 @@
     }
   </style>
 </head>
-<body data-combo="son-hausa">
+<body data-combo="son-ghanaian">
   <div class="app-shell">
     <header class="topbar">
       <div class="topbar-row">
@@ -805,7 +818,7 @@
           <div>
             <div class="brand-title">
               ISU
-              <span class="model-pill" id="personaBadge">AB · Twi, Hausa &amp; EN</span>
+              <span class="model-pill" id="personaBadge">AB · EN / Hausa / Twi</span>
             </div>
             <div class="status-line">
               <span class="status-dot" id="statusDot"></span>
@@ -825,9 +838,8 @@
       </div>
 
       <div class="controls-bar">
-        <div class="segmented" role="group" aria-label="Cultural style">
-          <button type="button" class="seg-btn" data-culture="ghanaian">Ghanaian (EN &amp; Twi)</button>
-          <button type="button" class="seg-btn active" data-culture="hausa">Muslim / Hausa</button>
+        <div class="unified-lang-section" id="unifiedLangSection">
+          Hausa · EN · Twi (Auto-Understood)
         </div>
 
         <div class="segmented" role="group" aria-label="Family persona">
@@ -847,13 +859,13 @@
 
     <main class="chat-scroll" id="chatScroll">
       <section class="permission-card" id="emailPermissionCard">
-        <h1 class="permission-title" id="heroTitle">Salaam Baba, ISU how can I help you</h1>
+        <h1 class="permission-title" id="heroTitle">Salam alaikum, Baba Isu</h1>
         <p class="permission-sub" id="heroSub">
-          Zan iya duba maka sabbin saƙonnin imel ɗinka yanzu in karanta maka su? (May I check and read your new emails now?)
+          Would you like me to check and read your new emails now?
         </p>
         <div class="permission-actions">
-          <button type="button" class="primary-pill" id="allowEmailBtn">Eh, Karanta Imel (Yes, Read Emails)</button>
-          <button type="button" class="chip-btn" id="declineEmailBtn">A'a, Yanzu Ba (Not Now)</button>
+          <button type="button" class="primary-pill" id="allowEmailBtn">Yes, Read Emails</button>
+          <button type="button" class="chip-btn" id="declineEmailBtn">Not Now</button>
           <button type="button" class="chip-btn" id="heroDocBtn">Create a Document</button>
         </div>
         <div class="quick-prompts" id="quickPrompts"></div>
@@ -872,7 +884,7 @@
           type="text"
           class="composer-input"
           id="messageInput"
-          placeholder="Salaam Baba, ISU how can I help you..."
+          placeholder="Salam alaikum, Baba Isu..."
           autocomplete="off"
         />
         <button type="button" class="icon-pill-btn" id="cameraBtn" title="Take a picture">Cam</button>
@@ -880,7 +892,7 @@
         <button type="button" class="icon-pill-btn" id="voiceMemoBtn" title="Record one voice message">Memo</button>
         <button type="submit" class="send-btn" id="sendBtn">Send</button>
       </form>
-      <div class="composer-hint" id="composerHint">Cam for picture · Make Doc for letters, lists &amp; reports · Twi, Hausa &amp; English</div>
+      <div class="composer-hint" id="composerHint">Primary English · Understands Hausa &amp; Twi · Cam &amp; Make Doc</div>
     </footer>
   </div>
 
@@ -962,18 +974,19 @@
     const WORKER_URL = "https://isu-ghana-api.innomoderno.workers.dev";
     const GOOGLE_CLIENT_ID = "1012558681456-jdoe738nsnh6bnju3q3dibsmk2g5g5gu.apps.googleusercontent.com";
     const GMAIL_READ_SCOPE = "https://www.googleapis.com/auth/gmail.readonly";
+    const EXACT_GREETING = "Salam alaikum, Baba Isu";
 
     const STORAGE_KEYS = {
       role: "isu_role",
       voiceReply: "isu_voice_reply",
-      history: "isu_chat_history_v6",
+      history: "isu_chat_history_v7",
     };
 
     const COMBO_THEMES = {
-      "son-ghanaian": { themeColor: "#ffffff", badge: "AB · Twi, Hausa & EN" },
-      "son-hausa": { themeColor: "#ffffff", badge: "AB · Hausa, Twi & EN" },
-      "daughter-ghanaian": { themeColor: "#0c0d12", badge: "Samira · Twi, Hausa & EN" },
-      "daughter-hausa": { themeColor: "#0d1014", badge: "Samira · Hausa, Twi & EN" },
+      "son-ghanaian": { themeColor: "#ffffff", badge: "AB · EN / Hausa / Twi" },
+      "son-hausa": { themeColor: "#ffffff", badge: "AB · EN / Hausa / Twi" },
+      "daughter-ghanaian": { themeColor: "#0c0d12", badge: "Samira · EN / Hausa / Twi" },
+      "daughter-hausa": { themeColor: "#0d1014", badge: "Samira · EN / Hausa / Twi" },
     };
 
     function normalizeIsuName(text) {
@@ -981,6 +994,16 @@
       return text
         .replace(/\b(an\s+)?issue\b/gi, (match, article) => (article ? `${article}ISU` : "ISU"))
         .replace(/\bis\s+you\b/gi, "ISU");
+    }
+
+    function detectChosenLanguage(text) {
+      const sample = (text || "").toLowerCase();
+      if (!sample.trim()) return "english";
+      const twiMatches = sample.match(/\b(wo|me|yɛ|na|ɛyɛ|mepa|akyɛ|adwuma|sɛn|meda|ase|foforo|maakye|maaha)\b/g) || [];
+      const hausaMatches = sample.match(/\b(ina|kwana|lafiya|zan|iya|duba|karanta|imel|yaya|aiki|barka|na\s+gode|toh)\b/g) || [];
+      if (twiMatches.length > hausaMatches.length && twiMatches.length > 0) return "twi";
+      if (hausaMatches.length > twiMatches.length && hausaMatches.length > 0) return "hausa";
+      return "english";
     }
 
     function loadStoredHistory() {
@@ -997,7 +1020,8 @@
 
     const state = {
       role: localStorage.getItem(STORAGE_KEYS.role) || "son",
-      culture: "hausa",
+      culture: "ghanaian",
+      activeLanguage: "english",
       voiceReply: storedVoice === null ? true : storedVoice === "true",
       messages: loadStoredHistory(),
       sending: false,
@@ -1078,12 +1102,14 @@
       return role === "daughter" ? "Samira" : "AB";
     }
 
-    function getPersonaDirectGreeting() {
-      return "Salaam Baba, ISU how can I help you";
-    }
-
-    function getOpeningGreeting() {
-      return "Salaam Baba, ISU how can I help you Zan iya duba maka sabbin saƙonnin imel ɗinka yanzu in karanta maka su?";
+    function getOpeningGreeting(lang = state.activeLanguage) {
+      if (lang === "hausa") {
+        return `${EXACT_GREETING} — Zan iya duba maka sabbin saƙonnin imel ɗinka yanzu?`;
+      }
+      if (lang === "twi") {
+        return `${EXACT_GREETING} — Metumi ahwɛ na maakenkan wo email foforo no seesei?`;
+      }
+      return `${EXACT_GREETING} — Would you like me to check and read your new emails now?`;
     }
 
     function setStatus(mode, text) {
@@ -1092,8 +1118,9 @@
     }
 
     function applyThemeCombo() {
+      state.culture = state.activeLanguage === "hausa" ? "hausa" : "ghanaian";
       const comboKey = `${state.role}-${state.culture}`;
-      const config = COMBO_THEMES[comboKey] || COMBO_THEMES["son-hausa"];
+      const config = COMBO_THEMES[comboKey] || COMBO_THEMES["son-ghanaian"];
       document.body.setAttribute("data-combo", comboKey);
       if (el.themeColorMeta) {
         el.themeColorMeta.setAttribute("content", config.themeColor);
@@ -1102,14 +1129,14 @@
     }
 
     function renderHeroAndPrompts() {
-      el.heroTitle.textContent = getPersonaDirectGreeting();
-      el.heroSub.textContent =
-        "Zan iya duba maka sabbin saƙonnin imel ɗinka yanzu in karanta maka su? (May I check and read your new emails now?)";
+      el.heroTitle.textContent = EXACT_GREETING;
+      el.heroSub.textContent = "Would you like me to check and read your new emails now?";
 
       const prompts = [
-        "Salaam Baba, ISU how can I help you — karanta imel ɗina.",
-        "Rubuta wasika / Create a formal letter",
-        "Wo me email foforo (Twi)",
+        "Read my new emails",
+        "Create a formal letter",
+        "Karanta sabbin imel ɗina (Hausa)",
+        "Kenkan me email foforo (Twi)",
       ];
 
       el.quickPrompts.innerHTML = "";
@@ -1119,9 +1146,12 @@
         btn.className = "quick-btn";
         btn.textContent = text;
         btn.addEventListener("click", () => {
-          if (text.toLowerCase().includes("imel")) {
+          const lower = text.toLowerCase();
+          if (lower.includes("email") || lower.includes("imel")) {
+            state.activeLanguage = detectChosenLanguage(text);
+            applyThemeCombo();
             requestEmailPermissionAndRead();
-          } else if (text.toLowerCase().includes("letter") || text.toLowerCase().includes("wasika")) {
+          } else if (lower.includes("letter")) {
             openDocModal("Formal Letter");
           } else {
             sendMessage(text);
@@ -1133,9 +1163,6 @@
 
     function updateToggleUI() {
       applyThemeCombo();
-      document.querySelectorAll("[data-culture]").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.culture === state.culture);
-      });
       document.querySelectorAll("[data-role]").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.role === state.role);
       });
@@ -1529,7 +1556,7 @@
             setStatus("error", "Permission not granted");
             const deniedMsg = {
               role: "assistant",
-              content: "Salaam Baba, ISU how can I help you — ba a ba da izinin duba imel ba yanzu.",
+              content: `${EXACT_GREETING} — Email access was not granted right now.`,
               personaRole: state.role,
             };
             state.messages.push(deniedMsg);
@@ -1543,16 +1570,19 @@
 
           try {
             const emailSummaryData = await fetchDadRecentEmails(state.gmailAccessToken);
-            await sendMessage(
-              "Eh, na ba da izini. Karanta min sabbin saƙonnin imel ɗina a takaice.",
-              fromLiveCall,
-              emailSummaryData
-            );
+            const promptText =
+              state.activeLanguage === "hausa"
+                ? "Eh, na ba da izini. Karanta min sabbin saƙonnin imel ɗina a takaice."
+                : state.activeLanguage === "twi"
+                ? "Aane, mema kwan. Kenkan me email foforo no tiawa."
+                : "Yes, permission granted. Please summarize my recent emails briefly.";
+
+            await sendMessage(promptText, fromLiveCall, emailSummaryData);
           } catch (err) {
             setStatus("error", "Could not read Gmail");
             const errMsg = {
               role: "assistant",
-              content: `Salaam Baba, ISU how can I help you — ban sami damar karanta imel ɗin ba: ${err.message}`,
+              content: `${EXACT_GREETING} — Could not read emails: ${err.message}`,
               personaRole: state.role,
             };
             state.messages.push(errMsg);
@@ -1566,10 +1596,11 @@
     }
 
     function promptOnEveryOpen() {
+      state.activeLanguage = "english";
       state.awaitingEmailPermission = true;
       updateToggleUI();
 
-      const openingQuestion = getOpeningGreeting();
+      const openingQuestion = getOpeningGreeting("english");
       const greetingMsg = {
         role: "assistant",
         content: openingQuestion,
@@ -1596,9 +1627,8 @@
     async function transcribeBlob(blob) {
       const formData = new FormData();
       formData.append("file", blob, "voice-turn.webm");
-      formData.append("culture", state.culture);
       formData.append("autoDetectLanguage", "true");
-      formData.append("supportedLanguages", "twi,hausa,english");
+      formData.append("supportedLanguages", "english,hausa,twi");
 
       const res = await fetch(`${WORKER_URL}/transcribe`, {
         method: "POST",
@@ -1613,9 +1643,19 @@
       const t = text.toLowerCase().trim();
       if (t.includes("imel") || t.includes("email") || t.includes("mail")) return true;
       if (state.awaitingEmailPermission) {
-        return /^(eh|ee|yes|yeah|ok|okay|toh|karanta|duba|sure|please)\b/.test(t);
+        return /^(eh|ee|aane|yes|yeah|ok|okay|toh|karanta|kenkan|duba|sure|please)\b/.test(t);
       }
       return false;
+    }
+
+    function formatReplyWithGreeting(rawReply) {
+      const cleaned = normalizeIsuName((rawReply || "").trim());
+      if (!cleaned) return EXACT_GREETING;
+      if (/^salam\s+alaikum,?\s+baba\s+isu/i.test(cleaned)) {
+        return cleaned;
+      }
+      const withoutLeadingGreeting = cleaned.replace(/^(salaam|salam)\s+(alaikum|walakoem),?\s*(baba\s*isu|isu)?[—:\-\s]*/i, "").trim();
+      return `${EXACT_GREETING} — ${withoutLeadingGreeting || cleaned}`;
     }
 
     async function sendMessage(rawText, fromLiveCall = false, emailContext = "", docRequest = null) {
@@ -1624,6 +1664,11 @@
 
       if (!text && !emailContext && !photoToSend && !docRequest) return;
       if (state.sending) return;
+
+      if (text) {
+        state.activeLanguage = detectChosenLanguage(text);
+        applyThemeCombo();
+      }
 
       if (!emailContext && !photoToSend && !docRequest && isAffirmativeForEmail(text)) {
         el.messageInput.value = "";
@@ -1645,6 +1690,8 @@
 
       const currentRole = state.role;
       const currentCulture = state.culture;
+      const currentLanguage = state.activeLanguage;
+
       const displayUserText =
         text ||
         (docRequest ? `Create ${docRequest.docType}: ${docRequest.title || docRequest.details}` : "Sent a picture");
@@ -1672,8 +1719,10 @@
             message: promptPayload,
             role: currentRole,
             culture: currentCulture,
+            language: currentLanguage,
+            primaryLanguage: "english",
             replyInUserLanguage: true,
-            supportedLanguages: ["twi", "hausa", "english"],
+            supportedLanguages: ["english", "hausa", "twi"],
             emailContext,
             imageDataUrl: photoToSend || "",
             documentRequest: docRequest || null,
@@ -1697,18 +1746,16 @@
 
         const rawReply =
           typeof data.reply === "string" && data.reply.trim()
-            ? normalizeIsuName(data.reply.trim())
-            : "Salaam Baba, ISU how can I help you";
+            ? data.reply.trim()
+            : "How can I help you today?";
 
-        const replyWithGreeting = /^salaam baba/i.test(rawReply)
-          ? rawReply
-          : `Salaam Baba, ISU how can I help you — ${rawReply}`;
+        const replyWithGreeting = formatReplyWithGreeting(rawReply);
 
         const documentData = docRequest
           ? {
               docType: docRequest.docType,
               title: docRequest.title || docRequest.docType,
-              body: rawReply,
+              body: normalizeIsuName(rawReply),
             }
           : null;
 
@@ -1738,7 +1785,7 @@
         setStatus("error", "Connection issue");
         const errorMsg = {
           role: "assistant",
-          content: `Salaam Baba, ISU how can I help you — Connection issue: ${detail}`,
+          content: `${EXACT_GREETING} — Connection issue: ${detail}`,
           personaRole: currentRole,
         };
         state.messages.push(errorMsg);
@@ -1755,7 +1802,7 @@
       if (!state.liveCallActive) return;
 
       el.livePulse.classList.remove("speaking");
-      el.liveStatusLabel.textContent = "Listening... Twi, Hausa, or English";
+      el.liveStatusLabel.textContent = "Listening... Hausa, EN, or Twi";
 
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -1908,13 +1955,13 @@
 
           const blob = new Blob(state.audioChunks, { type: recorder.mimeType || "audio/webm" });
           if (blob.size < 400) {
-            el.composerHint.textContent = "Cam for picture · Make Doc for letters, lists & reports · Twi, Hausa & English";
+            el.composerHint.textContent = "Primary English · Understands Hausa & Twi · Cam & Make Doc";
             return;
           }
 
           try {
             const text = await transcribeBlob(blob);
-            el.composerHint.textContent = "Cam for picture · Make Doc for letters, lists & reports · Twi, Hausa & English";
+            el.composerHint.textContent = "Primary English · Understands Hausa & Twi · Cam & Make Doc";
             if (text) sendMessage(text, false);
           } catch (err) {
             el.composerHint.textContent = `Voice error: ${err.message || "failed"}`;
@@ -1929,13 +1976,6 @@
         el.composerHint.textContent = "Microphone permission was denied.";
       }
     }
-
-    document.querySelectorAll("[data-culture]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.culture = btn.dataset.culture;
-        updateToggleUI();
-      });
-    });
 
     document.querySelectorAll("[data-role]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1952,7 +1992,7 @@
       state.awaitingEmailPermission = false;
       const msg = {
         role: "assistant",
-        content: "Salaam Baba, ISU how can I help you — ba komai, ina nan a shirye.",
+        content: `${EXACT_GREETING} — No problem, I am right here whenever you need me.`,
         personaRole: state.role,
       };
       state.messages.push(msg);
