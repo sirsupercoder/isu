@@ -694,7 +694,7 @@
           <div>
             <div class="brand-title">
               ISU
-              <span class="model-pill" id="personaBadge">AB · Hausa</span>
+              <span class="model-pill" id="personaBadge">AB · Twi, Hausa &amp; EN</span>
             </div>
             <div class="status-line">
               <span class="status-dot" id="statusDot"></span>
@@ -735,7 +735,7 @@
 
     <main class="chat-scroll" id="chatScroll">
       <section class="permission-card" id="emailPermissionCard">
-        <h1 class="permission-title" id="heroTitle">Assalamu alaikum Baba!</h1>
+        <h1 class="permission-title" id="heroTitle">Salam walakoem, I'm AB. How can I help?</h1>
         <p class="permission-sub" id="heroSub">
           Zan iya duba maka sabbin saƙonnin imel ɗinka yanzu in karanta maka su? (May I check and read your new emails now?)
         </p>
@@ -753,13 +753,13 @@
           type="text"
           class="composer-input"
           id="messageInput"
-          placeholder="Yi magana da AB ko Samira..."
+          placeholder="Speak or type in Twi, Hausa, or English..."
           autocomplete="off"
         />
         <button type="button" class="icon-pill-btn" id="voiceMemoBtn" title="Record one voice message">Memo</button>
         <button type="submit" class="send-btn" id="sendBtn">Send</button>
       </form>
-      <div class="composer-hint" id="composerHint">Tap "Eh, Karanta Imel" to grant Gmail permission or Live Talk to speak</div>
+      <div class="composer-hint" id="composerHint">Understands Twi, Hausa &amp; English — replies in the language you speak</div>
     </footer>
   </div>
 
@@ -802,10 +802,10 @@
     };
 
     const COMBO_THEMES = {
-      "son-ghanaian": { themeColor: "#ffffff", badge: "AB · Twi & EN" },
-      "son-hausa": { themeColor: "#ffffff", badge: "AB · Hausa" },
-      "daughter-ghanaian": { themeColor: "#0c0d12", badge: "Samira · Dark & Red" },
-      "daughter-hausa": { themeColor: "#0d1014", badge: "Samira · Dark & Gold" },
+      "son-ghanaian": { themeColor: "#ffffff", badge: "AB · Twi, Hausa & EN" },
+      "son-hausa": { themeColor: "#ffffff", badge: "AB · Hausa, Twi & EN" },
+      "daughter-ghanaian": { themeColor: "#0c0d12", badge: "Samira · Twi, Hausa & EN" },
+      "daughter-hausa": { themeColor: "#0d1014", badge: "Samira · Hausa, Twi & EN" },
     };
 
     function loadStoredHistory() {
@@ -880,6 +880,11 @@
       return role === "daughter" ? "Samira" : "AB";
     }
 
+    function getPersonaDirectGreeting(role = state.role) {
+      const name = personaShortName(role);
+      return `Salam walakoem, I'm ${name}. How can I help?`;
+    }
+
     function setStatus(mode, text) {
       el.statusDot.className = "status-dot" + (mode ? ` ${mode}` : "");
       el.statusText.textContent = text;
@@ -895,21 +900,20 @@
       el.personaBadge.textContent = config.badge;
     }
 
-    function getHausaEmailPermissionGreeting() {
-      const name = personaShortName();
-      const relation = state.role === "daughter" ? "'yarka" : "ɗanka";
-      return `Assalamu alaikum Baba! Ina kwana? Ni ne ${relation} ${name}. Zan iya duba maka sabbin saƙonnin imel ɗinka yanzu in karanta maka su?`;
+    function getOpeningGreeting(role = state.role) {
+      const directGreeting = getPersonaDirectGreeting(role);
+      return `${directGreeting} Zan iya duba maka sabbin saƙonnin imel ɗinka yanzu in karanta maka su?`;
     }
 
     function renderHeroAndPrompts() {
       const name = personaShortName();
-      el.heroTitle.textContent = `Assalamu alaikum Baba! (${name})`;
+      el.heroTitle.textContent = getPersonaDirectGreeting(state.role);
       el.heroSub.textContent =
         "Zan iya duba maka sabbin saƙonnin imel ɗinka yanzu in karanta maka su? (May I check and read your new emails now?)";
 
       const prompts = [
         "Eh, karanta min sabbin imel ɗina.",
-        "Duba imel masu muhimmanci kawai.",
+        "Wo me email foforo (Twi)",
         `Ina kwana ${name}, yaya aiki da lafiya?`,
       ];
 
@@ -1194,11 +1198,10 @@
     }
 
     function promptOnEveryOpen() {
-      state.culture = "hausa";
       state.awaitingEmailPermission = true;
       updateToggleUI();
 
-      const openingQuestion = getHausaEmailPermissionGreeting();
+      const openingQuestion = getOpeningGreeting(state.role);
       const greetingMsg = {
         role: "assistant",
         content: openingQuestion,
@@ -1225,6 +1228,8 @@
       const formData = new FormData();
       formData.append("file", blob, "voice-turn.webm");
       formData.append("culture", state.culture);
+      formData.append("autoDetectLanguage", "true");
+      formData.append("supportedLanguages", "twi,hausa,english");
 
       const res = await fetch(`${WORKER_URL}/transcribe`, {
         method: "POST",
@@ -1280,6 +1285,8 @@
             message: text,
             role: currentRole,
             culture: currentCulture,
+            replyInUserLanguage: true,
+            supportedLanguages: ["twi", "hausa", "english"],
             emailContext,
             history: state.messages.slice(-16).map((m) => ({
               role: m.role,
@@ -1342,7 +1349,7 @@
       if (!state.liveCallActive) return;
 
       el.livePulse.classList.remove("speaking");
-      el.liveStatusLabel.textContent = "Listening... speak naturally";
+      el.liveStatusLabel.textContent = "Listening... Twi, Hausa, or English";
 
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -1495,13 +1502,13 @@
 
           const blob = new Blob(state.audioChunks, { type: recorder.mimeType || "audio/webm" });
           if (blob.size < 400) {
-            el.composerHint.textContent = "Tap \"Eh, Karanta Imel\" to grant Gmail permission or Live Talk to speak";
+            el.composerHint.textContent = "Understands Twi, Hausa & English — replies in the language you speak";
             return;
           }
 
           try {
             const text = await transcribeBlob(blob);
-            el.composerHint.textContent = "Tap \"Eh, Karanta Imel\" to grant Gmail permission or Live Talk to speak";
+            el.composerHint.textContent = "Understands Twi, Hausa & English — replies in the language you speak";
             if (text) sendMessage(text, false);
           } catch (err) {
             el.composerHint.textContent = `Voice error: ${err.message || "failed"}`;
