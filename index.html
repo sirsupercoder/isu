@@ -466,6 +466,16 @@
       word-break: break-word;
     }
 
+    .user-photo {
+      display: block;
+      max-width: 240px;
+      max-height: 240px;
+      border-radius: 14px;
+      margin-top: 8px;
+      border: 1px solid var(--border);
+      object-fit: cover;
+    }
+
     .assistant-turn {
       display: flex;
       align-items: flex-start;
@@ -502,11 +512,53 @@
       word-break: break-word;
     }
 
+    .doc-card {
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      background: var(--surface-soft);
+      border: 1px solid var(--border-focus);
+    }
+
+    .doc-header {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .doc-pre {
+      margin: 0 0 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .doc-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
     .assistant-actions {
       display: flex;
       align-items: center;
       gap: 6px;
       margin-top: 10px;
+      flex-wrap: wrap;
     }
 
     .mini-btn {
@@ -524,6 +576,36 @@
     .mini-btn:hover {
       background: var(--surface-pill);
       color: var(--ink);
+    }
+
+    .attachment-strip {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      padding: 8px 12px;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-focus);
+    }
+
+    .attachment-strip.open {
+      display: flex;
+    }
+
+    .attachment-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+
+    .attachment-label {
+      flex: 1;
+      font-size: 12.5px;
+      color: var(--ink);
+      font-weight: 550;
     }
 
     .composer-wrap {
@@ -570,7 +652,7 @@
       color: var(--ink-secondary);
       font-size: 13px;
       font-weight: 600;
-      padding: 8px 12px;
+      padding: 8px 11px;
       border-radius: var(--radius-pill);
       cursor: pointer;
       flex-shrink: 0;
@@ -620,7 +702,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.52);
+      background: rgba(15, 23, 42, 0.58);
       backdrop-filter: blur(4px);
       display: none;
       align-items: center;
@@ -638,7 +720,7 @@
       color: var(--ink);
       border: 1px solid var(--border);
       border-radius: var(--radius-xl);
-      max-width: 430px;
+      max-width: 440px;
       width: 100%;
       padding: 22px;
       box-shadow: var(--shadow-modal);
@@ -655,6 +737,34 @@
       font-size: 13.5px;
       line-height: 1.55;
       color: var(--ink-muted);
+    }
+
+    .camera-video {
+      width: 100%;
+      border-radius: 16px;
+      background: #000000;
+      max-height: 300px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+
+    .field-input,
+    .field-textarea {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink);
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .field-textarea {
+      min-height: 100px;
+      resize: vertical;
     }
 
     .install-box {
@@ -679,7 +789,8 @@
       display: flex;
       justify-content: flex-end;
       gap: 8px;
-      margin-top: 14px;
+      margin-top: 12px;
+      flex-wrap: wrap;
     }
   </style>
 </head>
@@ -705,6 +816,7 @@
 
         <div class="header-actions">
           <button type="button" class="chip-btn" id="readMailHeaderBtn">Check Email</button>
+          <button type="button" class="chip-btn" id="docMakerBtn">Make Doc</button>
           <button type="button" class="chip-btn active" id="liveCallBtn">Live Talk</button>
           <button type="button" class="chip-btn" id="voiceReplyBtn">Voice: On</button>
           <button type="button" class="chip-btn" id="newChatBtn">New Chat</button>
@@ -735,32 +847,88 @@
 
     <main class="chat-scroll" id="chatScroll">
       <section class="permission-card" id="emailPermissionCard">
-        <h1 class="permission-title" id="heroTitle">Salam walakoem, I'm AB. How can I help?</h1>
+        <h1 class="permission-title" id="heroTitle">Salaam Baba, ISU how can I help you</h1>
         <p class="permission-sub" id="heroSub">
           Zan iya duba maka sabbin saƙonnin imel ɗinka yanzu in karanta maka su? (May I check and read your new emails now?)
         </p>
         <div class="permission-actions">
           <button type="button" class="primary-pill" id="allowEmailBtn">Eh, Karanta Imel (Yes, Read Emails)</button>
           <button type="button" class="chip-btn" id="declineEmailBtn">A'a, Yanzu Ba (Not Now)</button>
+          <button type="button" class="chip-btn" id="heroDocBtn">Create a Document</button>
         </div>
         <div class="quick-prompts" id="quickPrompts"></div>
       </section>
     </main>
 
     <footer class="composer-wrap">
+      <div class="attachment-strip" id="attachmentStrip">
+        <img class="attachment-thumb" id="attachmentThumb" alt="Captured photo" />
+        <span class="attachment-label" id="attachmentLabel">Photo attached</span>
+        <button type="button" class="mini-btn" id="clearPhotoBtn">Remove</button>
+      </div>
+
       <form class="composer-pill" id="composerForm">
         <input
           type="text"
           class="composer-input"
           id="messageInput"
-          placeholder="Speak or type in Twi, Hausa, or English..."
+          placeholder="Salaam Baba, ISU how can I help you..."
           autocomplete="off"
         />
+        <button type="button" class="icon-pill-btn" id="cameraBtn" title="Take a picture">Cam</button>
+        <input type="file" id="cameraFallbackInput" accept="image/*" capture="environment" style="display:none;" />
         <button type="button" class="icon-pill-btn" id="voiceMemoBtn" title="Record one voice message">Memo</button>
         <button type="submit" class="send-btn" id="sendBtn">Send</button>
       </form>
-      <div class="composer-hint" id="composerHint">Understands Twi, Hausa &amp; English — replies in the language you speak</div>
+      <div class="composer-hint" id="composerHint">Cam for picture · Make Doc for letters, lists &amp; reports · Twi, Hausa &amp; English</div>
     </footer>
+  </div>
+
+  <!-- Camera Modal -->
+  <div class="modal-backdrop" id="cameraModal" role="dialog" aria-modal="true" aria-labelledby="cameraTitle">
+    <div class="modal-card">
+      <h2 id="cameraTitle">Take a Picture</h2>
+      <p>Point the camera at a document, letter, medication, or anything you want ISU to see.</p>
+      <video class="camera-video" id="cameraVideo" autoplay playsinline muted></video>
+      <canvas id="cameraCanvas" style="display:none;"></canvas>
+      <div class="modal-footer">
+        <button type="button" class="chip-btn" id="switchCameraBtn">Flip Camera</button>
+        <button type="button" class="primary-pill" id="snapPhotoBtn">Snap Photo</button>
+        <button type="button" class="chip-btn" id="closeCameraBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Document Builder Modal -->
+  <div class="modal-backdrop" id="docModal" role="dialog" aria-modal="true" aria-labelledby="docModalTitle">
+    <div class="modal-card">
+      <h2 id="docModalTitle">Create Any Document</h2>
+      <p>Choose a document type (letter, report, schedule, receipt, agreement, list, or custom) and describe what you need.</p>
+      <select class="field-input" id="docTypeSelect">
+        <option value="Formal Letter">Formal Letter</option>
+        <option value="Family / Personal Letter">Family / Personal Letter</option>
+        <option value="Report">Report</option>
+        <option value="Schedule / Plan">Schedule / Plan</option>
+        <option value="Invoice / Receipt">Invoice / Receipt</option>
+        <option value="Checklist / Notes">Checklist / Notes</option>
+        <option value="Custom Document">Custom Document</option>
+      </select>
+      <input
+        type="text"
+        class="field-input"
+        id="docTitleInput"
+        placeholder="Document title (optional)"
+      />
+      <textarea
+        class="field-textarea"
+        id="docDetailsInput"
+        placeholder="What should the document say? (e.g., request letter, trip schedule, meeting summary...)"
+      ></textarea>
+      <div class="modal-footer">
+        <button type="button" class="primary-pill" id="generateDocBtn">Generate Document</button>
+        <button type="button" class="chip-btn" id="closeDocModalBtn">Close</button>
+      </div>
+    </div>
   </div>
 
   <!-- Install Help Modal -->
@@ -798,7 +966,7 @@
     const STORAGE_KEYS = {
       role: "isu_role",
       voiceReply: "isu_voice_reply",
-      history: "isu_chat_history_v4",
+      history: "isu_chat_history_v5",
     };
 
     const COMBO_THEMES = {
@@ -834,6 +1002,9 @@
       audioContext: null,
       gmailAccessToken: null,
       awaitingEmailPermission: true,
+      pendingPhotoDataUrl: "",
+      cameraStream: null,
+      facingMode: "environment",
     };
 
     const el = {
@@ -842,6 +1013,8 @@
       statusDot: document.getElementById("statusDot"),
       statusText: document.getElementById("statusText"),
       readMailHeaderBtn: document.getElementById("readMailHeaderBtn"),
+      docMakerBtn: document.getElementById("docMakerBtn"),
+      heroDocBtn: document.getElementById("heroDocBtn"),
       allowEmailBtn: document.getElementById("allowEmailBtn"),
       declineEmailBtn: document.getElementById("declineEmailBtn"),
       liveCallBtn: document.getElementById("liveCallBtn"),
@@ -859,8 +1032,26 @@
       heroTitle: document.getElementById("heroTitle"),
       heroSub: document.getElementById("heroSub"),
       quickPrompts: document.getElementById("quickPrompts"),
+      attachmentStrip: document.getElementById("attachmentStrip"),
+      attachmentThumb: document.getElementById("attachmentThumb"),
+      attachmentLabel: document.getElementById("attachmentLabel"),
+      clearPhotoBtn: document.getElementById("clearPhotoBtn"),
       composerForm: document.getElementById("composerForm"),
       messageInput: document.getElementById("messageInput"),
+      cameraBtn: document.getElementById("cameraBtn"),
+      cameraFallbackInput: document.getElementById("cameraFallbackInput"),
+      cameraModal: document.getElementById("cameraModal"),
+      cameraVideo: document.getElementById("cameraVideo"),
+      cameraCanvas: document.getElementById("cameraCanvas"),
+      switchCameraBtn: document.getElementById("switchCameraBtn"),
+      snapPhotoBtn: document.getElementById("snapPhotoBtn"),
+      closeCameraBtn: document.getElementById("closeCameraBtn"),
+      docModal: document.getElementById("docModal"),
+      docTypeSelect: document.getElementById("docTypeSelect"),
+      docTitleInput: document.getElementById("docTitleInput"),
+      docDetailsInput: document.getElementById("docDetailsInput"),
+      generateDocBtn: document.getElementById("generateDocBtn"),
+      closeDocModalBtn: document.getElementById("closeDocModalBtn"),
       voiceMemoBtn: document.getElementById("voiceMemoBtn"),
       sendBtn: document.getElementById("sendBtn"),
       composerHint: document.getElementById("composerHint"),
@@ -880,9 +1071,12 @@
       return role === "daughter" ? "Samira" : "AB";
     }
 
-    function getPersonaDirectGreeting(role = state.role) {
-      const name = personaShortName(role);
-      return `Salam walakoem, I'm ${name}. How can I help?`;
+    function getPersonaDirectGreeting() {
+      return "Salaam Baba, ISU how can I help you";
+    }
+
+    function getOpeningGreeting() {
+      return "Salaam Baba, ISU how can I help you Zan iya duba maka sabbin saƙonnin imel ɗinka yanzu in karanta maka su?";
     }
 
     function setStatus(mode, text) {
@@ -900,21 +1094,15 @@
       el.personaBadge.textContent = config.badge;
     }
 
-    function getOpeningGreeting(role = state.role) {
-      const directGreeting = getPersonaDirectGreeting(role);
-      return `${directGreeting} Zan iya duba maka sabbin saƙonnin imel ɗinka yanzu in karanta maka su?`;
-    }
-
     function renderHeroAndPrompts() {
-      const name = personaShortName();
-      el.heroTitle.textContent = getPersonaDirectGreeting(state.role);
+      el.heroTitle.textContent = getPersonaDirectGreeting();
       el.heroSub.textContent =
         "Zan iya duba maka sabbin saƙonnin imel ɗinka yanzu in karanta maka su? (May I check and read your new emails now?)";
 
       const prompts = [
-        "Eh, karanta min sabbin imel ɗina.",
+        "Salaam Baba, ISU how can I help you — karanta imel ɗina.",
+        "Rubuta wasika / Create a formal letter",
         "Wo me email foforo (Twi)",
-        `Ina kwana ${name}, yaya aiki da lafiya?`,
       ];
 
       el.quickPrompts.innerHTML = "";
@@ -926,6 +1114,8 @@
         btn.addEventListener("click", () => {
           if (text.toLowerCase().includes("imel")) {
             requestEmailPermissionAndRead();
+          } else if (text.toLowerCase().includes("letter") || text.toLowerCase().includes("wasika")) {
+            openDocModal("Formal Letter");
           } else {
             sendMessage(text);
           }
@@ -946,6 +1136,116 @@
       el.voiceReplyBtn.classList.toggle("active", state.voiceReply);
       renderHeroAndPrompts();
       setStatus("", `Ready with ${personaShortName()}`);
+    }
+
+    /* Camera & Photo Handling */
+    function setPendingPhoto(dataUrl) {
+      state.pendingPhotoDataUrl = dataUrl || "";
+      if (state.pendingPhotoDataUrl) {
+        el.attachmentThumb.src = state.pendingPhotoDataUrl;
+        el.attachmentLabel.textContent = "Picture ready to send";
+        el.attachmentStrip.classList.add("open");
+      } else {
+        el.attachmentThumb.removeAttribute("src");
+        el.attachmentStrip.classList.remove("open");
+      }
+    }
+
+    function stopCameraStream() {
+      if (state.cameraStream) {
+        state.cameraStream.getTracks().forEach((t) => t.stop());
+        state.cameraStream = null;
+      }
+      el.cameraVideo.srcObject = null;
+    }
+
+    async function openCameraModal() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        el.cameraFallbackInput.click();
+        return;
+      }
+      el.cameraModal.classList.add("open");
+      try {
+        stopCameraStream();
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: state.facingMode },
+          audio: false,
+        });
+        state.cameraStream = stream;
+        el.cameraVideo.srcObject = stream;
+      } catch {
+        el.cameraModal.classList.remove("open");
+        el.cameraFallbackInput.click();
+      }
+    }
+
+    function snapPhotoFromVideo() {
+      const video = el.cameraVideo;
+      if (!video.videoWidth || !video.videoHeight) return;
+      const canvas = el.cameraCanvas;
+      const maxDim = 1024;
+      let w = video.videoWidth;
+      let h = video.videoHeight;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) {
+          h = Math.round((h * maxDim) / w);
+          w = maxDim;
+        } else {
+          w = Math.round((w * maxDim) / h);
+          h = maxDim;
+        }
+      }
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(video, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+      setPendingPhoto(dataUrl);
+      stopCameraStream();
+      el.cameraModal.classList.remove("open");
+    }
+
+    /* Document Export Helpers */
+    function sanitizeFilename(name) {
+      return (name || "isu-document")
+        .toLowerCase()
+        .replace(/[^a-z0-9-_]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "isu-document";
+    }
+
+    function triggerDownload(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function downloadAsDoc(title, content) {
+      const safeTitle = title || "ISU Document";
+      const htmlDoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${safeTitle}</title><style>body{font-family:Georgia,serif;line-height:1.6;max-width:720px;margin:40px auto;color:#111;}pre{white-space:pre-wrap;font-family:inherit;}</style></head><body><h1>${safeTitle}</h1><pre>${content.replace(/</g, "&lt;")}</pre></body></html>`;
+      triggerDownload(htmlDoc, `${sanitizeFilename(safeTitle)}.doc`, "application/msword;charset=utf-8");
+    }
+
+    function printDocumentAsPdf(title, content) {
+      const safeTitle = title || "ISU Document";
+      const win = window.open("", "_blank", "noopener,noreferrer");
+      if (!win) return;
+      win.document.write(
+        `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${safeTitle}</title><style>body{font-family:system-ui,-apple-system,sans-serif;line-height:1.65;max-width:740px;margin:36px auto;padding:0 16px;color:#111;}h1{font-size:22px;margin-bottom:16px;}pre{white-space:pre-wrap;font-family:inherit;font-size:15px;}</style></head><body><h1>${safeTitle}</h1><pre>${content.replace(/</g, "&lt;")}</pre><script>window.onload=function(){window.print();};<\/script></body></html>`
+      );
+      win.document.close();
+    }
+
+    function openDocModal(defaultType = "Formal Letter") {
+      el.docTypeSelect.value = defaultType;
+      el.docTitleInput.value = "";
+      el.docDetailsInput.value = "";
+      el.docModal.classList.add("open");
     }
 
     /* Speech Synthesis */
@@ -1024,7 +1324,7 @@
       window.open(url, "_blank", "noopener,noreferrer");
     }
 
-    function createMessageRow({ role, content, personaRole = state.role }) {
+    function createMessageRow({ role, content, personaRole = state.role, imageDataUrl = "", documentData = null }) {
       const row = document.createElement("div");
       row.className = `msg-row ${role}`;
 
@@ -1032,6 +1332,13 @@
         const bubble = document.createElement("div");
         bubble.className = "user-bubble";
         bubble.textContent = content;
+        if (imageDataUrl) {
+          const img = document.createElement("img");
+          img.className = "user-photo";
+          img.src = imageDataUrl;
+          img.alt = "Captured photo";
+          bubble.appendChild(img);
+        }
         row.appendChild(bubble);
         return row;
       }
@@ -1057,6 +1364,63 @@
       const textEl = document.createElement("div");
       textEl.className = "assistant-text";
       textEl.textContent = content;
+      body.appendChild(sender);
+      body.appendChild(textEl);
+
+      if (documentData && documentData.body) {
+        const docTitle = documentData.title || "ISU Document";
+        const docCard = document.createElement("div");
+        docCard.className = "doc-card";
+
+        const docHead = document.createElement("div");
+        docHead.className = "doc-header";
+        docHead.textContent = `${documentData.docType || "Document"} — ${docTitle}`;
+
+        const docPre = document.createElement("pre");
+        docPre.className = "doc-pre";
+        docPre.textContent = documentData.body;
+
+        const docActions = document.createElement("div");
+        docActions.className = "doc-actions";
+
+        const txtBtn = document.createElement("button");
+        txtBtn.type = "button";
+        txtBtn.className = "mini-btn";
+        txtBtn.textContent = "Download .TXT";
+        txtBtn.addEventListener("click", () =>
+          triggerDownload(`${docTitle}\n\n${documentData.body}`, `${sanitizeFilename(docTitle)}.txt`, "text/plain;charset=utf-8")
+        );
+
+        const wordBtn = document.createElement("button");
+        wordBtn.type = "button";
+        wordBtn.className = "mini-btn";
+        wordBtn.textContent = "Download .DOC";
+        wordBtn.addEventListener("click", () => downloadAsDoc(docTitle, documentData.body));
+
+        const pdfBtn = document.createElement("button");
+        pdfBtn.type = "button";
+        pdfBtn.className = "mini-btn";
+        pdfBtn.textContent = "Save PDF / Print";
+        pdfBtn.addEventListener("click", () => printDocumentAsPdf(docTitle, documentData.body));
+
+        const copyDocBtn = document.createElement("button");
+        copyDocBtn.type = "button";
+        copyDocBtn.className = "mini-btn";
+        copyDocBtn.textContent = "Copy Doc";
+        copyDocBtn.addEventListener("click", () => {
+          navigator.clipboard?.writeText(documentData.body).catch(() => {});
+        });
+
+        docActions.appendChild(txtBtn);
+        docActions.appendChild(wordBtn);
+        docActions.appendChild(pdfBtn);
+        docActions.appendChild(copyDocBtn);
+
+        docCard.appendChild(docHead);
+        docCard.appendChild(docPre);
+        docCard.appendChild(docActions);
+        body.appendChild(docCard);
+      }
 
       const actions = document.createElement("div");
       actions.className = "assistant-actions";
@@ -1075,9 +1439,6 @@
 
       actions.appendChild(listenBtn);
       actions.appendChild(waBtn);
-
-      body.appendChild(sender);
-      body.appendChild(textEl);
       body.appendChild(actions);
 
       turn.appendChild(avatar);
@@ -1096,7 +1457,7 @@
       state.messages.forEach((msg) => appendMessage(msg));
     }
 
-    /* Ask Permission & Read Dad's Gmail Messages */
+    /* Gmail Permission & Reading */
     function getHeader(headers, name) {
       const found = (headers || []).find((h) => h.name && h.name.toLowerCase() === name.toLowerCase());
       return found ? found.value : "";
@@ -1161,7 +1522,7 @@
             setStatus("error", "Permission not granted");
             const deniedMsg = {
               role: "assistant",
-              content: "Toh Baba, ba a ba da izinin duba imel ba. Idan kana so wani lokaci, ka gaya min kawai.",
+              content: "Salaam Baba, ISU how can I help you — ba a ba da izinin duba imel ba yanzu.",
               personaRole: state.role,
             };
             state.messages.push(deniedMsg);
@@ -1184,7 +1545,7 @@
             setStatus("error", "Could not read Gmail");
             const errMsg = {
               role: "assistant",
-              content: `Yi haƙuri Baba, ban sami damar karanta imel ɗin ba: ${err.message}`,
+              content: `Salaam Baba, ISU how can I help you — ban sami damar karanta imel ɗin ba: ${err.message}`,
               personaRole: state.role,
             };
             state.messages.push(errMsg);
@@ -1201,7 +1562,7 @@
       state.awaitingEmailPermission = true;
       updateToggleUI();
 
-      const openingQuestion = getOpeningGreeting(state.role);
+      const openingQuestion = getOpeningGreeting();
       const greetingMsg = {
         role: "assistant",
         content: openingQuestion,
@@ -1218,6 +1579,7 @@
 
     function resetConversation() {
       stopLiveCall();
+      setPendingPhoto("");
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       state.messages = [];
       el.chatScroll.querySelectorAll(".msg-row").forEach((node) => node.remove());
@@ -1249,11 +1611,14 @@
       return false;
     }
 
-    async function sendMessage(rawText, fromLiveCall = false, emailContext = "") {
+    async function sendMessage(rawText, fromLiveCall = false, emailContext = "", docRequest = null) {
       const text = (rawText ?? el.messageInput.value).trim();
-      if (!text || state.sending) return;
+      const photoToSend = state.pendingPhotoDataUrl;
 
-      if (!emailContext && isAffirmativeForEmail(text)) {
+      if (!text && !emailContext && !photoToSend && !docRequest) return;
+      if (state.sending) return;
+
+      if (!emailContext && !photoToSend && !docRequest && isAffirmativeForEmail(text)) {
         el.messageInput.value = "";
         requestEmailPermissionAndRead(fromLiveCall);
         return;
@@ -1261,6 +1626,8 @@
 
       state.awaitingEmailPermission = false;
       el.messageInput.value = "";
+      if (photoToSend) setPendingPhoto("");
+
       state.sending = true;
       el.sendBtn.disabled = true;
       setStatus("busy", `${personaShortName()} is thinking...`);
@@ -1271,23 +1638,38 @@
 
       const currentRole = state.role;
       const currentCulture = state.culture;
+      const displayUserText =
+        text ||
+        (docRequest ? `Create ${docRequest.docType}: ${docRequest.title || docRequest.details}` : "Sent a picture");
 
-      const userMsg = { role: "user", content: text };
+      const userMsg = {
+        role: "user",
+        content: displayUserText,
+        imageDataUrl: photoToSend || "",
+      };
       state.messages.push(userMsg);
       saveHistory();
       appendMessage(userMsg);
+
+      const promptPayload = docRequest
+        ? `Create a complete, ready-to-use ${docRequest.docType}${
+            docRequest.title ? ` titled "${docRequest.title}"` : ""
+          }. Details: ${docRequest.details}`
+        : text || "Describe what is in this picture and help me with it.";
 
       try {
         const res = await fetch(WORKER_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            message: text,
+            message: promptPayload,
             role: currentRole,
             culture: currentCulture,
             replyInUserLanguage: true,
             supportedLanguages: ["twi", "hausa", "english"],
             emailContext,
+            imageDataUrl: photoToSend || "",
+            documentRequest: docRequest || null,
             history: state.messages.slice(-16).map((m) => ({
               role: m.role,
               content: m.content,
@@ -1306,12 +1688,29 @@
           throw new Error(data.error || `Server error (${res.status}).`);
         }
 
-        const reply =
+        const rawReply =
           typeof data.reply === "string" && data.reply.trim()
             ? data.reply.trim()
-            : "Yi haƙuri Baba, ban ji da kyau ba. Za ka iya maimaitawa?";
+            : "Salaam Baba, ISU how can I help you";
 
-        const assistantMsg = { role: "assistant", content: reply, personaRole: currentRole };
+        const replyWithGreeting = /^salaam baba/i.test(rawReply)
+          ? rawReply
+          : `Salaam Baba, ISU how can I help you — ${rawReply}`;
+
+        const documentData = docRequest
+          ? {
+              docType: docRequest.docType,
+              title: docRequest.title || docRequest.docType,
+              body: rawReply,
+            }
+          : null;
+
+        const assistantMsg = {
+          role: "assistant",
+          content: replyWithGreeting,
+          personaRole: currentRole,
+          documentData,
+        };
         state.messages.push(assistantMsg);
         saveHistory();
         appendMessage(assistantMsg);
@@ -1319,20 +1718,20 @@
 
         if (fromLiveCall && state.liveCallActive) {
           el.liveStatusLabel.textContent = `${personaShortName()} is speaking...`;
-          speakText(reply, currentRole, () => {
+          speakText(replyWithGreeting, currentRole, () => {
             if (state.liveCallActive) {
               startLiveTurnRecording();
             }
           });
         } else if (state.voiceReply) {
-          speakText(reply, currentRole);
+          speakText(replyWithGreeting, currentRole);
         }
       } catch (err) {
         const detail = err && err.message ? err.message : "Unable to reach the server.";
         setStatus("error", "Connection issue");
         const errorMsg = {
           role: "assistant",
-          content: `Connection issue: ${detail}`,
+          content: `Salaam Baba, ISU how can I help you — Connection issue: ${detail}`,
           personaRole: currentRole,
         };
         state.messages.push(errorMsg);
@@ -1502,13 +1901,13 @@
 
           const blob = new Blob(state.audioChunks, { type: recorder.mimeType || "audio/webm" });
           if (blob.size < 400) {
-            el.composerHint.textContent = "Understands Twi, Hausa & English — replies in the language you speak";
+            el.composerHint.textContent = "Cam for picture · Make Doc for letters, lists & reports · Twi, Hausa & English";
             return;
           }
 
           try {
             const text = await transcribeBlob(blob);
-            el.composerHint.textContent = "Understands Twi, Hausa & English — replies in the language you speak";
+            el.composerHint.textContent = "Cam for picture · Make Doc for letters, lists & reports · Twi, Hausa & English";
             if (text) sendMessage(text, false);
           } catch (err) {
             el.composerHint.textContent = `Voice error: ${err.message || "failed"}`;
@@ -1546,13 +1945,54 @@
       state.awaitingEmailPermission = false;
       const msg = {
         role: "assistant",
-        content: "Toh Baba, ba komai. Ina nan idan kana son yin hira ko kuma ka duba imel daga baya.",
+        content: "Salaam Baba, ISU how can I help you — ba komai, ina nan a shirye.",
         personaRole: state.role,
       };
       state.messages.push(msg);
       saveHistory();
       appendMessage(msg);
       if (state.voiceReply) speakText(msg.content, state.role);
+    });
+
+    el.cameraBtn.addEventListener("click", openCameraModal);
+
+    el.cameraFallbackInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => setPendingPhoto(String(reader.result || ""));
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    });
+
+    el.switchCameraBtn.addEventListener("click", () => {
+      state.facingMode = state.facingMode === "environment" ? "user" : "environment";
+      openCameraModal();
+    });
+
+    el.snapPhotoBtn.addEventListener("click", snapPhotoFromVideo);
+
+    el.closeCameraBtn.addEventListener("click", () => {
+      stopCameraStream();
+      el.cameraModal.classList.remove("open");
+    });
+
+    el.clearPhotoBtn.addEventListener("click", () => setPendingPhoto(""));
+
+    el.docMakerBtn.addEventListener("click", () => openDocModal("Formal Letter"));
+    el.heroDocBtn.addEventListener("click", () => openDocModal("Formal Letter"));
+
+    el.closeDocModalBtn.addEventListener("click", () => {
+      el.docModal.classList.remove("open");
+    });
+
+    el.generateDocBtn.addEventListener("click", () => {
+      const docType = el.docTypeSelect.value;
+      const title = el.docTitleInput.value.trim();
+      const details = el.docDetailsInput.value.trim();
+      if (!details) return;
+      el.docModal.classList.remove("open");
+      sendMessage("", false, "", { docType, title, details });
     });
 
     el.liveCallBtn.addEventListener("click", () => {
