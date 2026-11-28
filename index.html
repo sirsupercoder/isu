@@ -6,7 +6,7 @@
   <title>ISU — Family Companion</title>
 
   <meta name="theme-color" id="themeColorMeta" content="#ffffff" />
-  <meta name="description" content="ISU — Warm family companion with AB and Samira in English, Twi, and Hausa." />
+  <meta name="description" content="ISU — Warm family companion with AB and Samira in Hausa, Twi, and English." />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./IMG_4571.JPG" />
   <link rel="apple-touch-icon" href="./IMG_4571.JPG" />
@@ -14,8 +14,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="ISU" />
 
+  <!-- Google Identity Services for Gmail Read Permission -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
   <style>
-    /* 1. Default / AB + Ghanaian (English & Twi): White + Cherry Red */
+    /* 1. AB + Ghanaian (English & Twi): White + Cherry Red */
     :root,
     body[data-combo="son-ghanaian"] {
       --bg: #ffffff;
@@ -147,7 +150,6 @@
       top: 0;
       z-index: 20;
       flex-shrink: 0;
-      transition: background-color 0.22s ease, border-color 0.22s ease;
     }
 
     .topbar-row {
@@ -364,33 +366,54 @@
       gap: 20px;
     }
 
-    .hero-card {
+    .permission-card {
       padding: 18px 20px;
       border-radius: var(--radius-xl);
       background: var(--surface-soft);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border-focus);
       flex-shrink: 0;
-      transition: background-color 0.22s ease, border-color 0.22s ease;
     }
 
-    .hero-title {
-      font-size: 20px;
+    .permission-title {
+      font-size: 18px;
       font-weight: 650;
-      letter-spacing: -0.02em;
       color: var(--ink);
-      margin: 0 0 4px;
+      margin: 0 0 6px;
     }
 
-    .hero-sub {
-      font-size: 13.5px;
-      color: var(--ink-muted);
+    .permission-sub {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
       margin: 0 0 14px;
+    }
+
+    .permission-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .primary-pill {
+      border: none;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      font-size: 13.5px;
+      font-weight: 650;
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+    }
+
+    .primary-pill:hover {
+      background: var(--accent-hover);
     }
 
     .quick-prompts {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+      margin-top: 12px;
       flex-shrink: 0;
     }
 
@@ -660,7 +683,7 @@
     }
   </style>
 </head>
-<body data-combo="son-ghanaian">
+<body data-combo="son-hausa">
   <div class="app-shell">
     <header class="topbar">
       <div class="topbar-row">
@@ -671,7 +694,7 @@
           <div>
             <div class="brand-title">
               ISU
-              <span class="model-pill" id="personaBadge">AB · Twi &amp; EN</span>
+              <span class="model-pill" id="personaBadge">AB · Hausa</span>
             </div>
             <div class="status-line">
               <span class="status-dot" id="statusDot"></span>
@@ -681,6 +704,7 @@
         </div>
 
         <div class="header-actions">
+          <button type="button" class="chip-btn" id="readMailHeaderBtn">Check Email</button>
           <button type="button" class="chip-btn active" id="liveCallBtn">Live Talk</button>
           <button type="button" class="chip-btn" id="voiceReplyBtn">Voice: On</button>
           <button type="button" class="chip-btn" id="newChatBtn">New Chat</button>
@@ -690,8 +714,8 @@
 
       <div class="controls-bar">
         <div class="segmented" role="group" aria-label="Cultural style">
-          <button type="button" class="seg-btn active" data-culture="ghanaian">Ghanaian (EN &amp; Twi)</button>
-          <button type="button" class="seg-btn" data-culture="hausa">Muslim / Hausa</button>
+          <button type="button" class="seg-btn" data-culture="ghanaian">Ghanaian (EN &amp; Twi)</button>
+          <button type="button" class="seg-btn active" data-culture="hausa">Muslim / Hausa</button>
         </div>
 
         <div class="segmented" role="group" aria-label="Family persona">
@@ -710,9 +734,15 @@
     </div>
 
     <main class="chat-scroll" id="chatScroll">
-      <section class="hero-card" id="heroCard">
-        <h1 class="hero-title" id="heroTitle">Maakye, AB is here.</h1>
-        <p class="hero-sub" id="heroSub">Tap Live Talk for a natural back-and-forth conversation with AB.</p>
+      <section class="permission-card" id="emailPermissionCard">
+        <h1 class="permission-title" id="heroTitle">Assalamu alaikum Baba!</h1>
+        <p class="permission-sub" id="heroSub">
+          Zan iya duba maka sabbin saƙonnin imel ɗinka yanzu in karanta maka su? (May I check and read your new emails now?)
+        </p>
+        <div class="permission-actions">
+          <button type="button" class="primary-pill" id="allowEmailBtn">Eh, Karanta Imel (Yes, Read Emails)</button>
+          <button type="button" class="chip-btn" id="declineEmailBtn">A'a, Yanzu Ba (Not Now)</button>
+        </div>
         <div class="quick-prompts" id="quickPrompts"></div>
       </section>
     </main>
@@ -723,13 +753,13 @@
           type="text"
           class="composer-input"
           id="messageInput"
-          placeholder="Message AB or Samira..."
+          placeholder="Yi magana da AB ko Samira..."
           autocomplete="off"
         />
         <button type="button" class="icon-pill-btn" id="voiceMemoBtn" title="Record one voice message">Memo</button>
         <button type="submit" class="send-btn" id="sendBtn">Send</button>
       </form>
-      <div class="composer-hint" id="composerHint">Tap Live Talk for continuous conversation • Uses Groq Whisper for accurate speech</div>
+      <div class="composer-hint" id="composerHint">Tap "Eh, Karanta Imel" to grant Gmail permission or Live Talk to speak</div>
     </footer>
   </div>
 
@@ -762,12 +792,13 @@
 
   <script>
     const WORKER_URL = "https://isu-ghana-api.innomoderno.workers.dev";
+    const GOOGLE_CLIENT_ID = "1012558681456-jdoe738nsnh6bnju3q3dibsmk2g5g5gu.apps.googleusercontent.com";
+    const GMAIL_READ_SCOPE = "https://www.googleapis.com/auth/gmail.readonly";
 
     const STORAGE_KEYS = {
       role: "isu_role",
-      culture: "isu_culture",
       voiceReply: "isu_voice_reply",
-      history: "isu_chat_history_v3",
+      history: "isu_chat_history_v4",
     };
 
     const COMBO_THEMES = {
@@ -791,7 +822,7 @@
 
     const state = {
       role: localStorage.getItem(STORAGE_KEYS.role) || "son",
-      culture: localStorage.getItem(STORAGE_KEYS.culture) || "ghanaian",
+      culture: "hausa",
       voiceReply: storedVoice === null ? true : storedVoice === "true",
       messages: loadStoredHistory(),
       sending: false,
@@ -801,6 +832,8 @@
       isRecordingMemo: false,
       liveCallActive: false,
       audioContext: null,
+      gmailAccessToken: null,
+      awaitingEmailPermission: true,
     };
 
     const el = {
@@ -808,6 +841,9 @@
       personaBadge: document.getElementById("personaBadge"),
       statusDot: document.getElementById("statusDot"),
       statusText: document.getElementById("statusText"),
+      readMailHeaderBtn: document.getElementById("readMailHeaderBtn"),
+      allowEmailBtn: document.getElementById("allowEmailBtn"),
+      declineEmailBtn: document.getElementById("declineEmailBtn"),
       liveCallBtn: document.getElementById("liveCallBtn"),
       endCallBtn: document.getElementById("endCallBtn"),
       liveBanner: document.getElementById("liveBanner"),
@@ -851,7 +887,7 @@
 
     function applyThemeCombo() {
       const comboKey = `${state.role}-${state.culture}`;
-      const config = COMBO_THEMES[comboKey] || COMBO_THEMES["son-ghanaian"];
+      const config = COMBO_THEMES[comboKey] || COMBO_THEMES["son-hausa"];
       document.body.setAttribute("data-combo", comboKey);
       if (el.themeColorMeta) {
         el.themeColorMeta.setAttribute("content", config.themeColor);
@@ -859,35 +895,23 @@
       el.personaBadge.textContent = config.badge;
     }
 
-    function getGreetingText() {
+    function getHausaEmailPermissionGreeting() {
       const name = personaShortName();
-      const relation = state.role === "daughter" ? "daughter" : "son";
-      if (state.culture === "hausa") {
-        return `Assalamu alaikum! It's your ${relation} ${name} here. Ina kwana—how are you feeling today?`;
-      }
-      return `Maakye! It's your ${relation} ${name} here. How are you doing today, and what's on your mind?`;
+      const relation = state.role === "daughter" ? "'yarka" : "ɗanka";
+      return `Assalamu alaikum Baba! Ina kwana? Ni ne ${relation} ${name}. Zan iya duba maka sabbin saƙonnin imel ɗinka yanzu in karanta maka su?`;
     }
 
     function renderHeroAndPrompts() {
       const name = personaShortName();
-      el.heroTitle.textContent =
-        state.culture === "hausa"
-          ? `Assalamu alaikum, ${name} is here.`
-          : `Maakye, ${name} is here.`;
-      el.heroSub.textContent = `Tap Live Talk for a natural back-and-forth conversation with ${name}.`;
+      el.heroTitle.textContent = `Assalamu alaikum Baba! (${name})`;
+      el.heroSub.textContent =
+        "Zan iya duba maka sabbin saƙonnin imel ɗinka yanzu in karanta maka su? (May I check and read your new emails now?)";
 
-      const prompts =
-        state.culture === "hausa"
-          ? [
-              `Assalamu alaikum ${name}, let's catch up about today.`,
-              "Help me practice a warm Hausa and English conversation.",
-              "Tell me a thoughtful story or piece of advice.",
-            ]
-          : [
-              `Hey ${name}, let's catch up about today.`,
-              "Help me practice a warm Twi and English conversation.",
-              "Tell me a thoughtful story or piece of advice.",
-            ];
+      const prompts = [
+        "Eh, karanta min sabbin imel ɗina.",
+        "Duba imel masu muhimmanci kawai.",
+        `Ina kwana ${name}, yaya aiki da lafiya?`,
+      ];
 
       el.quickPrompts.innerHTML = "";
       prompts.forEach((text) => {
@@ -895,7 +919,13 @@
         btn.type = "button";
         btn.className = "quick-btn";
         btn.textContent = text;
-        btn.addEventListener("click", () => sendMessage(text));
+        btn.addEventListener("click", () => {
+          if (text.toLowerCase().includes("imel")) {
+            requestEmailPermissionAndRead();
+          } else {
+            sendMessage(text);
+          }
+        });
         el.quickPrompts.appendChild(btn);
       });
     }
@@ -1062,21 +1092,133 @@
       state.messages.forEach((msg) => appendMessage(msg));
     }
 
+    /* Ask Permission & Read Dad's Gmail Messages */
+    function getHeader(headers, name) {
+      const found = (headers || []).find((h) => h.name && h.name.toLowerCase() === name.toLowerCase());
+      return found ? found.value : "";
+    }
+
+    async function fetchDadRecentEmails(accessToken) {
+      const listRes = await fetch(
+        "https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=6&q=in:inbox",
+        {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        }
+      );
+
+      if (!listRes.ok) {
+        throw new Error(`Gmail API error (${listRes.status})`);
+      }
+
+      const listData = await listRes.json();
+      const items = listData.messages || [];
+      if (!items.length) {
+        return "No recent inbox emails found.";
+      }
+
+      const details = await Promise.all(
+        items.map(async (item) => {
+          const msgRes = await fetch(
+            `https://gmail.googleapis.com/gmail/v1/users/me/messages/${item.id}?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date`,
+            {
+              headers: { Authorization: `Bearer ${accessToken}` },
+            }
+          );
+          if (!msgRes.ok) return null;
+          const msg = await msgRes.json();
+          const headers = msg.payload?.headers || [];
+          const from = getHeader(headers, "From") || "Unknown sender";
+          const subject = getHeader(headers, "Subject") || "(No subject)";
+          const date = getHeader(headers, "Date") || "";
+          const unread = (msg.labelIds || []).includes("UNREAD") ? "[UNREAD] " : "";
+          const snippet = msg.snippet || "";
+          return `${unread}From: ${from} | Subject: ${subject} | Date: ${date} | Preview: ${snippet}`;
+        })
+      );
+
+      return details.filter(Boolean).join("\n");
+    }
+
+    function requestEmailPermissionAndRead(fromLiveCall = false) {
+      state.awaitingEmailPermission = false;
+
+      if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+        setStatus("error", "Google Sign-In still loading");
+        return;
+      }
+
+      setStatus("busy", "Asking Gmail permission...");
+
+      const tokenClient = window.google.accounts.oauth2.initTokenClient({
+        client_id: GOOGLE_CLIENT_ID,
+        scope: GMAIL_READ_SCOPE,
+        callback: async (tokenResponse) => {
+          if (!tokenResponse || !tokenResponse.access_token) {
+            setStatus("error", "Permission not granted");
+            const deniedMsg = {
+              role: "assistant",
+              content: "Toh Baba, ba a ba da izinin duba imel ba. Idan kana so wani lokaci, ka gaya min kawai.",
+              personaRole: state.role,
+            };
+            state.messages.push(deniedMsg);
+            saveHistory();
+            appendMessage(deniedMsg);
+            return;
+          }
+
+          state.gmailAccessToken = tokenResponse.access_token;
+          setStatus("busy", "Reading your emails...");
+
+          try {
+            const emailSummaryData = await fetchDadRecentEmails(state.gmailAccessToken);
+            await sendMessage(
+              "Eh, na ba da izini. Karanta min sabbin saƙonnin imel ɗina a takaice.",
+              fromLiveCall,
+              emailSummaryData
+            );
+          } catch (err) {
+            setStatus("error", "Could not read Gmail");
+            const errMsg = {
+              role: "assistant",
+              content: `Yi haƙuri Baba, ban sami damar karanta imel ɗin ba: ${err.message}`,
+              personaRole: state.role,
+            };
+            state.messages.push(errMsg);
+            saveHistory();
+            appendMessage(errMsg);
+          }
+        },
+      });
+
+      tokenClient.requestAccessToken({ prompt: state.gmailAccessToken ? "" : "consent" });
+    }
+
+    function promptOnEveryOpen() {
+      state.culture = "hausa";
+      state.awaitingEmailPermission = true;
+      updateToggleUI();
+
+      const openingQuestion = getHausaEmailPermissionGreeting();
+      const greetingMsg = {
+        role: "assistant",
+        content: openingQuestion,
+        personaRole: state.role,
+      };
+      state.messages.push(greetingMsg);
+      saveHistory();
+      appendMessage(greetingMsg);
+
+      if (state.voiceReply) {
+        speakText(openingQuestion, state.role);
+      }
+    }
+
     function resetConversation() {
       stopLiveCall();
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       state.messages = [];
-      renderHeroAndPrompts();
       el.chatScroll.querySelectorAll(".msg-row").forEach((node) => node.remove());
-
-      const greeting = {
-        role: "assistant",
-        content: getGreetingText(),
-        personaRole: state.role,
-      };
-      state.messages.push(greeting);
-      saveHistory();
-      appendMessage(greeting);
+      promptOnEveryOpen();
     }
 
     async function transcribeBlob(blob) {
@@ -1093,10 +1235,26 @@
       return (data.text || "").trim();
     }
 
-    async function sendMessage(rawText, fromLiveCall = false) {
+    function isAffirmativeForEmail(text) {
+      const t = text.toLowerCase().trim();
+      if (t.includes("imel") || t.includes("email") || t.includes("mail")) return true;
+      if (state.awaitingEmailPermission) {
+        return /^(eh|ee|yes|yeah|ok|okay|toh|karanta|duba|sure|please)\b/.test(t);
+      }
+      return false;
+    }
+
+    async function sendMessage(rawText, fromLiveCall = false, emailContext = "") {
       const text = (rawText ?? el.messageInput.value).trim();
       if (!text || state.sending) return;
 
+      if (!emailContext && isAffirmativeForEmail(text)) {
+        el.messageInput.value = "";
+        requestEmailPermissionAndRead(fromLiveCall);
+        return;
+      }
+
+      state.awaitingEmailPermission = false;
       el.messageInput.value = "";
       state.sending = true;
       el.sendBtn.disabled = true;
@@ -1122,6 +1280,7 @@
             message: text,
             role: currentRole,
             culture: currentCulture,
+            emailContext,
             history: state.messages.slice(-16).map((m) => ({
               role: m.role,
               content: m.content,
@@ -1143,7 +1302,7 @@
         const reply =
           typeof data.reply === "string" && data.reply.trim()
             ? data.reply.trim()
-            : "Sorry, I didn't catch that. Could you say it again?";
+            : "Yi haƙuri Baba, ban ji da kyau ba. Za ka iya maimaitawa?";
 
         const assistantMsg = { role: "assistant", content: reply, personaRole: currentRole };
         state.messages.push(assistantMsg);
@@ -1336,13 +1495,13 @@
 
           const blob = new Blob(state.audioChunks, { type: recorder.mimeType || "audio/webm" });
           if (blob.size < 400) {
-            el.composerHint.textContent = "Tap Live Talk for continuous conversation • Uses Groq Whisper for accurate speech";
+            el.composerHint.textContent = "Tap \"Eh, Karanta Imel\" to grant Gmail permission or Live Talk to speak";
             return;
           }
 
           try {
             const text = await transcribeBlob(blob);
-            el.composerHint.textContent = "Tap Live Talk for continuous conversation • Uses Groq Whisper for accurate speech";
+            el.composerHint.textContent = "Tap \"Eh, Karanta Imel\" to grant Gmail permission or Live Talk to speak";
             if (text) sendMessage(text, false);
           } catch (err) {
             el.composerHint.textContent = `Voice error: ${err.message || "failed"}`;
@@ -1361,7 +1520,6 @@
     document.querySelectorAll("[data-culture]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.culture = btn.dataset.culture;
-        localStorage.setItem(STORAGE_KEYS.culture, state.culture);
         updateToggleUI();
       });
     });
@@ -1372,6 +1530,22 @@
         localStorage.setItem(STORAGE_KEYS.role, state.role);
         updateToggleUI();
       });
+    });
+
+    el.allowEmailBtn.addEventListener("click", () => requestEmailPermissionAndRead(false));
+    el.readMailHeaderBtn.addEventListener("click", () => requestEmailPermissionAndRead(false));
+
+    el.declineEmailBtn.addEventListener("click", () => {
+      state.awaitingEmailPermission = false;
+      const msg = {
+        role: "assistant",
+        content: "Toh Baba, ba komai. Ina nan idan kana son yin hira ko kuma ka duba imel daga baya.",
+        personaRole: state.role,
+      };
+      state.messages.push(msg);
+      saveHistory();
+      appendMessage(msg);
+      if (state.voiceReply) speakText(msg.content, state.role);
     });
 
     el.liveCallBtn.addEventListener("click", () => {
@@ -1434,12 +1608,10 @@
       });
     }
 
-    updateToggleUI();
     if (state.messages.length > 0) {
       renderStoredMessages();
-    } else {
-      resetConversation();
     }
+    promptOnEveryOpen();
   </script>
 </body>
 </html>
