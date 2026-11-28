@@ -979,7 +979,7 @@
     const STORAGE_KEYS = {
       role: "isu_role",
       voiceReply: "isu_voice_reply",
-      history: "isu_chat_history_v7",
+      history: "isu_chat_history_v8",
     };
 
     const COMBO_THEMES = {
@@ -1102,6 +1102,11 @@
       return role === "daughter" ? "Samira" : "AB";
     }
 
+    function getPersonaIntro(role = state.role) {
+      const name = personaShortName(role);
+      return `${EXACT_GREETING} — I'm ${name}. How can I help you?`;
+    }
+
     function getOpeningGreeting(lang = state.activeLanguage) {
       if (lang === "hausa") {
         return `${EXACT_GREETING} — Zan iya duba maka sabbin saƙonnin imel ɗinka yanzu?`;
@@ -1170,6 +1175,21 @@
       el.voiceReplyBtn.classList.toggle("active", state.voiceReply);
       renderHeroAndPrompts();
       setStatus("", `Ready with ${personaShortName()}`);
+    }
+
+    function announcePersonaSwitch(role) {
+      const intro = getPersonaIntro(role);
+      const introMsg = {
+        role: "assistant",
+        content: intro,
+        personaRole: role,
+      };
+      state.messages.push(introMsg);
+      saveHistory();
+      appendMessage(introMsg);
+      if (state.voiceReply) {
+        speakText(intro, role);
+      }
     }
 
     /* Camera & Photo Handling */
@@ -1556,7 +1576,7 @@
             setStatus("error", "Permission not granted");
             const deniedMsg = {
               role: "assistant",
-              content: `${EXACT_GREETING} — Email access was not granted right now.`,
+              content: "Email access was not granted right now.",
               personaRole: state.role,
             };
             state.messages.push(deniedMsg);
@@ -1582,7 +1602,7 @@
             setStatus("error", "Could not read Gmail");
             const errMsg = {
               role: "assistant",
-              content: `${EXACT_GREETING} — Could not read emails: ${err.message}`,
+              content: `Could not read emails: ${err.message}`,
               personaRole: state.role,
             };
             state.messages.push(errMsg);
@@ -1646,16 +1666,6 @@
         return /^(eh|ee|aane|yes|yeah|ok|okay|toh|karanta|kenkan|duba|sure|please)\b/.test(t);
       }
       return false;
-    }
-
-    function formatReplyWithGreeting(rawReply) {
-      const cleaned = normalizeIsuName((rawReply || "").trim());
-      if (!cleaned) return EXACT_GREETING;
-      if (/^salam\s+alaikum,?\s+baba\s+isu/i.test(cleaned)) {
-        return cleaned;
-      }
-      const withoutLeadingGreeting = cleaned.replace(/^(salaam|salam)\s+(alaikum|walakoem),?\s*(baba\s*isu|isu)?[—:\-\s]*/i, "").trim();
-      return `${EXACT_GREETING} — ${withoutLeadingGreeting || cleaned}`;
     }
 
     async function sendMessage(rawText, fromLiveCall = false, emailContext = "", docRequest = null) {
@@ -1744,24 +1754,22 @@
           throw new Error(data.error || `Server error (${res.status}).`);
         }
 
-        const rawReply =
+        const reply =
           typeof data.reply === "string" && data.reply.trim()
-            ? data.reply.trim()
+            ? normalizeIsuName(data.reply.trim())
             : "How can I help you today?";
-
-        const replyWithGreeting = formatReplyWithGreeting(rawReply);
 
         const documentData = docRequest
           ? {
               docType: docRequest.docType,
               title: docRequest.title || docRequest.docType,
-              body: normalizeIsuName(rawReply),
+              body: reply,
             }
           : null;
 
         const assistantMsg = {
           role: "assistant",
-          content: replyWithGreeting,
+          content: reply,
           personaRole: currentRole,
           documentData,
         };
@@ -1772,20 +1780,20 @@
 
         if (fromLiveCall && state.liveCallActive) {
           el.liveStatusLabel.textContent = `${personaShortName()} is speaking...`;
-          speakText(replyWithGreeting, currentRole, () => {
+          speakText(reply, currentRole, () => {
             if (state.liveCallActive) {
               startLiveTurnRecording();
             }
           });
         } else if (state.voiceReply) {
-          speakText(replyWithGreeting, currentRole);
+          speakText(reply, currentRole);
         }
       } catch (err) {
         const detail = err && err.message ? err.message : "Unable to reach the server.";
         setStatus("error", "Connection issue");
         const errorMsg = {
           role: "assistant",
-          content: `${EXACT_GREETING} — Connection issue: ${detail}`,
+          content: `Connection issue: ${detail}`,
           personaRole: currentRole,
         };
         state.messages.push(errorMsg);
@@ -1979,9 +1987,11 @@
 
     document.querySelectorAll("[data-role]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.role = btn.dataset.role;
+        const nextRole = btn.dataset.role;
+        state.role = nextRole;
         localStorage.setItem(STORAGE_KEYS.role, state.role);
         updateToggleUI();
+        announcePersonaSwitch(nextRole);
       });
     });
 
@@ -1992,7 +2002,7 @@
       state.awaitingEmailPermission = false;
       const msg = {
         role: "assistant",
-        content: `${EXACT_GREETING} — No problem, I am right here whenever you need me.`,
+        content: "No problem, I am right here whenever you need me.",
         personaRole: state.role,
       };
       state.messages.push(msg);
