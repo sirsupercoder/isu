@@ -3,16 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0B0F17" />
   <title>ISU — Family Companion</title>
+  <meta name="theme-color" id="themeColorMeta" content="#0B0F17" />
+  <meta name="description" content="ISU — Warm family companion with AB and Samira in English, Hausa, and Twi." />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./IMG_4571.JPG" />
+  <link rel="apple-touch-icon" href="./IMG_4571.JPG" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ISU" />
+
+  <!-- Google Identity Services for Gmail Read Permission -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
   <style>
     :root {
       --bg: #0B0F17;
-      --bg-elevated: #111827;
-      --surface: rgba(20, 27, 42, 0.85);
-      --surface-hover: rgba(30, 41, 63, 0.95);
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.16);
+      --surface: rgba(20, 27, 42, 0.88);
+      --surface-hover: rgba(30, 41, 63, 0.96);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
       --text: #F8FAFC;
       --text-muted: #94A3B8;
       --accent: #E11D48;
@@ -21,7 +31,6 @@
       --ab-accent: #3B82F6;
       --ab-soft: rgba(59, 130, 246, 0.16);
       --radius-lg: 20px;
-      --radius-md: 14px;
       --radius-pill: 999px;
       --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
       --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
@@ -58,7 +67,6 @@
       padding-top: 16px;
     }
 
-    /* Header */
     .header {
       display: flex;
       align-items: center;
@@ -91,6 +99,13 @@
       font-size: 16px;
       letter-spacing: -0.02em;
       flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     .brand-meta h1 {
@@ -172,7 +187,6 @@
       box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
     }
 
-    /* Toolbar */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -221,7 +235,6 @@
       color: #FECDD3;
     }
 
-    /* Welcome Card */
     .welcome-card {
       background: linear-gradient(145deg, rgba(24, 32, 48, 0.92), rgba(15, 20, 32, 0.92));
       border: 1px solid var(--border-strong);
@@ -250,7 +263,6 @@
       gap: 8px;
     }
 
-    /* Chat Area */
     .chat-list {
       flex: 1;
       display: flex;
@@ -367,7 +379,6 @@
       background: rgba(255, 255, 255, 0.08);
     }
 
-    /* Composer */
     .composer-wrap {
       position: sticky;
       bottom: 0;
@@ -429,7 +440,6 @@
       margin-top: 8px;
     }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -517,7 +527,9 @@
   <div class="app">
     <header class="header">
       <div class="brand">
-        <div class="avatar">ISU</div>
+        <div class="avatar">
+          <img src="./IMG_4571.JPG" alt="ISU" onerror="this.remove(); this.parentElement.textContent='ISU';" />
+        </div>
         <div class="brand-meta">
           <h1>
             ISU
@@ -611,7 +623,7 @@
     localStorage.setItem(SESSION_KEY, sessionId);
 
     const state = {
-      role: "daughter", // "son" | "daughter"
+      role: "daughter",
       language: "english",
       voiceEnabled: true,
       busy: false,
@@ -870,7 +882,6 @@
       }
     }
 
-    // Event listeners
     el.btnSon.addEventListener("click", () => {
       state.role = "son";
       updatePersonaUI();
@@ -920,7 +931,6 @@
       sendMessage(val);
     });
 
-    // Document modal
     const openDocModal = () => el.docModal.classList.add("open");
     const closeDocModal = () => el.docModal.classList.remove("open");
 
